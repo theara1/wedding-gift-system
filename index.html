@@ -99,7 +99,7 @@
           <div>
             <div class="flex items-center gap-2 flex-wrap">
               <h1 class="font-bold text-lg sm:text-xl leading-tight tracking-tight text-[#111318]">ចំណងដៃ Pro</h1>
-              <span id="modePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 tracking-wide">Demo Mode</span>
+              <span id="modePill" class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 tracking-wide">Live API</span>
             </div>
             <p class="text-xs text-gray-500">Multi-Device Sheets • Auto KHR/USD • ABA Sound</p>
           </div>
@@ -141,9 +141,9 @@
             class="w-9 h-9 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-xs transition active:scale-95">
             🔔
           </button>
-          <button type="button" id="btnDemoSimTop" onclick="simulateOrSyncABA(false, true)" title="សាកល្បង ABA ចូល (Demo)"
+          <button type="button" id="btnDemoSimTop" onclick="simulateOrSyncABA(false, true)" title="ទាញ ABA ឥឡូវ ឬសាកល្បង"
             class="px-3 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold transition active:scale-95">
-            💸 សាក ABA
+            💸 ទាញ ABA
           </button>
           <button type="button" onclick="openConfigModal('settings')" title="ការកំណត់ API, Webhook & កូដ Code.gs"
             class="hidden xl:flex px-3 py-2 rounded-full bg-white/10 hover:bg-white/20 items-center gap-1.5 text-xs font-semibold transition active:scale-95">
@@ -165,6 +165,10 @@
         <button type="button" onclick="focusQuickAdd()" title="កត់ត្រាចំណងដៃថ្មី"
           class="w-11 h-11 rounded-2xl bg-[#111318] text-[#DCF763] flex items-center justify-center shadow-md hover:scale-105 transition">
           ➕
+        </button>
+        <button type="button" onclick="openBulkImportModal()" title="បញ្ចូលច្រើន (Excel/CSV)"
+          class="w-11 h-11 rounded-2xl bg-white/85 hover:bg-white text-gray-700 flex items-center justify-center shadow-sm transition">
+          📥
         </button>
         <button type="button" onclick="scrollToSection('sec-list')" title="បញ្ជីចំណងដៃ"
           class="w-11 h-11 rounded-2xl bg-white/85 hover:bg-white text-gray-700 flex items-center justify-center shadow-sm transition">
@@ -205,8 +209,13 @@
               </div>
             </div>
 
-            <!-- 1-Tap Save Toggle + Currency Switcher -->
+            <!-- 1-Tap Save Toggle + Currency Switcher + Bulk Import -->
             <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openBulkImportModal()"
+                class="px-3.5 py-2 rounded-2xl bg-indigo-50 hover:bg-indigo-100 text-indigo-800 border border-indigo-200/80 text-xs font-bold transition active:scale-95">
+                📥 បញ្ចូលច្រើន (Excel/CSV)
+              </button>
+
               <label class="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#F4F5F7] border border-gray-200/80 cursor-pointer select-none">
                 <input type="checkbox" id="oneTapSaveToggle" checked onchange="toggleOneTapSave()" class="accent-[#111318] w-4 h-4 cursor-pointer" />
                 <span class="text-xs font-bold text-[#111318]">⚡ 1-Tap Save</span>
@@ -254,7 +263,7 @@
               <div class="lg:col-span-3">
                 <button type="submit" id="btnSave"
                   class="w-full py-4 px-5 rounded-2xl bg-[#111318] hover:bg-gray-800 text-white font-bold text-base sm:text-lg flex items-center justify-center gap-2.5 transition shadow-lg active:scale-[0.98]">
-                  <span>រក្សាទុកចំណងដៃ</span>
+                  <span>បញ្ចូលចំណងដៃ</span>
                   <span class="w-7 h-7 rounded-full lime-accent flex items-center justify-center text-base font-extrabold">+</span>
                 </button>
               </div>
@@ -398,6 +407,7 @@
                 <option value="Manual">Manual</option>
                 <option value="ABA-Gmail">ABA-Gmail</option>
                 <option value="Webhook">Webhook</option>
+                <option value="Import">Import</option>
               </select>
             </div>
           </div>
@@ -517,6 +527,44 @@
     </div>
   </div>
 
+  <!-- ==================== BULK IMPORT MODAL (CSV / EXCEL PASTE) ==================== -->
+  <div id="bulkImportModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-4 z-50">
+    <div class="bg-white rounded-[28px] w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl border border-gray-100 overflow-hidden">
+      <div class="p-5 pb-3 border-b border-gray-100 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg text-[#111318]">📥 បញ្ចូលទិន្នន័យច្រើន (Excel / CSV)</h3>
+          <p class="text-xs text-gray-500">ផ្ទុកឯកសារ .CSV ឬ Copy-Paste ពី Excel/Telegram (១ ជួរ = ១ ភ្ញៀវ៖ ឈ្មោះ, ទឹកប្រាក់)</p>
+        </div>
+        <button type="button" onclick="closeBulkImportModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 text-xs">✕</button>
+      </div>
+
+      <div class="p-5 overflow-y-auto custom-scroll space-y-3.5 flex-1">
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="px-4 py-2 rounded-2xl bg-[#111318] text-white text-xs font-bold cursor-pointer hover:bg-gray-800 transition">
+            📂 ជ្រើសរើសឯកសារ .CSV / .TXT
+            <input type="file" id="csvFileInput" accept=".csv,.txt" class="hidden" onchange="handleCsvFileUpload(event)" />
+          </label>
+          <button type="button" onclick="insertBulkSample()" class="px-3.5 py-2 rounded-2xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold transition">
+            ✨ ដាក់គំរូសាកល្បង
+          </button>
+        </div>
+
+        <textarea id="bulkPasteInput" rows="6" oninput="parseBulkPreview()"
+          placeholder="ឧទាហរណ៍៖&#10;សុខ ដារ៉ា, 50&#10;ចាន់ សុភា, 200000&#10;លី វិសាល, $100"
+          class="w-full p-4 rounded-2xl bg-[#F4F5F7] focus:bg-white focus:ring-2 focus:ring-[#111318]/20 outline-none text-xs sm:text-sm font-medium custom-scroll"></textarea>
+
+        <div id="bulkPreviewSummary" class="rounded-2xl bg-emerald-50 border border-emerald-100 px-4 py-3 text-xs font-semibold text-emerald-900 hidden"></div>
+      </div>
+
+      <div class="p-4 border-t border-gray-100 flex justify-end gap-2 bg-[#FAFAFB]">
+        <button type="button" onclick="closeBulkImportModal()" class="px-4 py-2.5 rounded-2xl bg-gray-100 hover:bg-gray-200 text-sm font-semibold">បោះបង់</button>
+        <button type="button" id="btnBulkSubmit" onclick="submitBulkImport()" class="px-5 py-2.5 rounded-2xl bg-[#111318] hover:bg-gray-800 text-white text-sm font-bold">
+          📥 បញ្ចូលទាំងអស់
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== EDIT MODAL ==================== -->
   <div id="editModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center p-4 z-50">
     <div class="bg-white rounded-[28px] p-6 w-full max-w-md shadow-2xl border border-gray-100">
@@ -571,7 +619,7 @@
         <div class="flex items-start justify-between gap-3">
           <div>
             <h3 class="font-bold text-lg sm:text-xl text-[#111318]">ការកំណត់ API, Webhook &amp; កូដ Code.gs</h3>
-            <p class="text-xs text-gray-500 mt-0.5">ភ្ជាប់ Web App URL ឬចម្លងកូដ Backend (Code.gs v2.0) ចុងក្រោយទៅដាក់ក្នុង Google Apps Script</p>
+            <p class="text-xs text-gray-500 mt-0.5">ភ្ជាប់ Web App URL ឬចម្លងកូដ Backend (Code.gs v2.1) ចុងក្រោយទៅដាក់ក្នុង Google Apps Script</p>
           </div>
           <button type="button" onclick="closeConfigModal()" aria-label="បិទផ្ទាំងកំណត់"
             class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-xs shrink-0 transition">
@@ -598,7 +646,12 @@
         <div id="panelSettings" class="space-y-4">
           <div class="space-y-3">
             <div>
-              <label for="cfgApiUrl" class="block text-xs font-bold text-gray-700 mb-1.5">Apps Script Web App URL (ទុកទទេសម្រាប់ Demo Mode)</label>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="cfgApiUrl" class="block text-xs font-bold text-gray-700">Apps Script Web App URL (ទុកទទេសម្រាប់ Demo Mode)</label>
+                <button type="button" onclick="useDemoModeQuick()" class="text-[11px] font-bold text-amber-700 hover:underline">
+                  🧪 ប្តូរទៅ Demo Mode
+                </button>
+              </div>
               <input type="url" id="cfgApiUrl" oninput="refreshWebhookPreview()" placeholder="https://script.google.com/macros/s/.../exec"
                 class="w-full px-4 py-3 rounded-2xl bg-[#F4F5F7] text-xs sm:text-sm outline-none focus:bg-white focus:ring-2 focus:ring-[#111318]/20 transition" />
             </div>
@@ -635,25 +688,40 @@
 
         <!-- TAB 2: LATEST CODE.GS VIEWER & GENERATOR -->
         <div id="panelCodeGs" class="hidden space-y-3.5">
-          <!-- Optional Auto-Fill Telegram Config -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-[#F4F5F7] p-3.5 rounded-2xl border border-gray-200/70">
+          <!-- Auto-Fill Sheet ID & Telegram Config -->
+          <div class="bg-[#F4F5F7] p-3.5 rounded-2xl border border-gray-200/70 space-y-2.5">
             <div>
-              <label for="cfgTgToken" class="block text-[11px] font-bold text-gray-700 mb-1">Telegram Bot Token (បញ្ចូលដើម្បីដាក់ចូលកូដស្វ័យប្រវត្តិ)</label>
-              <input type="text" id="cfgTgToken" oninput="refreshCodeGsPreview()" placeholder="YOUR_TELEGRAM_BOT_TOKEN"
-                class="w-full px-3 py-2 rounded-xl bg-white text-xs outline-none focus:ring-2 focus:ring-[#111318]/15" />
+              <label for="cfgSheetId" class="block text-[11px] font-bold text-gray-700 mb-1">Google Sheet ID (ទុកទទេ បើដាក់កូដក្នុង Sheet ផ្ទាល់ ឬបិទភ្ជាប់ ID បើប្រើ Standalone)</label>
+              <input type="text" id="cfgSheetId" oninput="refreshCodeGsPreview()" placeholder="ឧ. 1BxiMVs0XRA5nFMdKvBdBZjgmUUqptlbs74OgvE2upms (អាចទុកទទេបាន)"
+                class="w-full px-3 py-2 rounded-xl bg-white text-xs font-mono outline-none focus:ring-2 focus:ring-[#111318]/15" />
             </div>
-            <div>
-              <label for="cfgTgGroup" class="block text-[11px] font-bold text-gray-700 mb-1">Telegram Group Chat ID (ផ្តើមដោយ -100)</label>
-              <input type="text" id="cfgTgGroup" oninput="refreshCodeGsPreview()" placeholder="-100XXXXXXXXXX"
-                class="w-full px-3 py-2 rounded-xl bg-white text-xs outline-none focus:ring-2 focus:ring-[#111318]/15" />
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="cfgTgToken" class="block text-[11px] font-bold text-gray-700 mb-1">Telegram Bot Token (ពី @BotFather)</label>
+                <input type="text" id="cfgTgToken" oninput="refreshCodeGsPreview()" placeholder="9134098044:AAElviJrHRi_7wp6Sujm8gguJiI8fvTXN-0"
+                  class="w-full px-3 py-2 rounded-xl bg-white text-xs font-mono outline-none focus:ring-2 focus:ring-[#111318]/15" />
+              </div>
+              <div>
+                <label for="cfgTgGroup" class="block text-[11px] font-bold text-gray-700 mb-1">Telegram Group Chat ID (ឧ. -5377705940)</label>
+                <input type="text" id="cfgTgGroup" oninput="refreshCodeGsPreview()" placeholder="-5377705940"
+                  class="w-full px-3 py-2 rounded-xl bg-white text-xs font-mono outline-none focus:ring-2 focus:ring-[#111318]/15" />
+              </div>
+            </div>
+            <!-- Direct Telegram Bot & Group Connection Test -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+              <button type="button" id="btnTestTgDirect" onclick="testTelegramDirect()"
+                class="px-3.5 py-1.5 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition active:scale-95">
+                ✈️ តេស្ត Bot &amp; ផ្ញើសារសាកល្បងទៅ Group
+              </button>
+              <span id="tgTestStatus" class="text-[11px] font-semibold text-gray-500"></span>
             </div>
           </div>
 
           <!-- Code Action Bar -->
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">Code.gs v2.0</span>
-              <span class="text-xs text-gray-500">Auto KHR/USD + Safe doGet + ABA 1s/1m + Telegram 10m</span>
+              <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold">Code.gs v2.2 Fixed</span>
+              <span class="text-xs text-gray-500">Auto-Sheet + Safe Lock + Drive XLSX/CSV Backup + HTML Telegram</span>
             </div>
             <div class="flex items-center gap-2">
               <button type="button" onclick="copyCodeGs()"
@@ -673,11 +741,11 @@
 
           <!-- Compact Deployment Instructions -->
           <div class="rounded-2xl bg-indigo-50/80 border border-indigo-100 p-3.5 text-xs text-indigo-950 space-y-1">
-            <div class="font-bold text-indigo-900">📌 របៀបដំឡើងរហ័ស (4 ជំហាន)៖</div>
-            <p>១. បើក Google Sheet ក្រោមគណនី <span class="font-bold">nangsotheara@gmail.com</span> → <span class="font-semibold">Extensions → Apps Script</span>។</p>
-            <p>២. បិទភ្ជាប់កូដ <span class="font-bold">Code.gs</span> ខាងលើ រួចជ្រើសមុខងារ <span class="font-mono font-bold">setupTriggers</span> → ចុច <span class="font-semibold">Run</span> ដើម្បីផ្តល់សិទ្ធិ និងបើក Backup 10 នាទី។</p>
-            <p>៣. ចុច <span class="font-semibold">Deploy → New deployment → Web app</span> (Execute as: <span class="font-semibold">Me</span>, Who has access: <span class="font-semibold">Anyone</span>)។</p>
-            <p>៤. ចម្លង <span class="font-bold">Web App URL</span> មកដាក់ក្នុងផ្ទាំង <span class="font-semibold">⚙️ ការកំណត់ API &amp; Webhook</span> រួចចុចរក្សាទុក។</p>
+            <div class="font-bold text-indigo-900">📌 របៀបអាប់ដេត Backend Code.gs v2.2 (4 ជំហាន)៖</div>
+            <p>១. បើក Apps Script ក្រោមគណនី <span class="font-bold">nangsotheara@gmail.com</span> រួចជំនួសកូដទាំងអស់ក្នុង <span class="font-bold">Code.gs</span> ហើយចុច <span class="font-semibold">Save</span>។</p>
+            <p>២. ជ្រើសមុខងារ <span class="font-mono font-bold">setupTriggers</span> → ចុច <span class="font-semibold">Run</span> → អនុញ្ញាតសិទ្ធិ (Sheets, Drive, Gmail, External Request)។</p>
+            <p>៣. ចុច <span class="font-semibold">Deploy → Manage deployments → Edit (✏️) → Version: New version → Deploy</span> (Execute as: <span class="font-semibold">Me</span>, Who has access: <span class="font-semibold">Anyone</span>)។</p>
+            <p>៤. ត្រឡប់មកកម្មវិធីវិញ រួចចុច <span class="font-bold">🩺 រត់ Diagnose ឥឡូវនេះ</span> ដើម្បីពិនិត្យស្ថានភាពទាំង 5 សេវាកម្ម។</p>
           </div>
         </div>
       </div>
@@ -695,22 +763,23 @@
     </div>
   </div>
 
-  <!-- Embedded Latest Code.gs v2.0 Source Template (Plain Text, Never Executed by Browser) -->
+  <!-- Embedded Latest Code.gs v2.2 Source Template (Plain Text, Never Executed by Browser) -->
   <script type="text/plain" id="codeGsTemplate">/**
  * ============================================================
- * WEDDING GIFT MANAGEMENT SYSTEM v2.0 - BACKEND (Code.gs)
- * Auto KHR/USD Detection | ABA Gmail Sync | Telegram Excel Backup | Webhook
+ * WEDDING GIFT MANAGEMENT SYSTEM v2.2 - BACKEND (Code.gs)
+ * Fixed: Auto-Sheet Fallback | Lock Safety | Drive XLSX + CSV Fallback
+ *        Telegram HTML Parse | Webhook in GAS | Multi-Device GET/POST
  * ============================================================
  */
 
 const CONFIG = {
-  SPREADSHEET_ID: '', // ទុកទទេ បើដាក់កូដផ្ទាល់ក្នុង Google Sheet
+  SPREADSHEET_ID: '{{SPREADSHEET_ID}}', // ទុកទទេ បើដាក់ក្នុង Sheet ផ្ទាល់ (ឬបង្កើតស្វ័យប្រវត្តិបើ Standalone)
   GIFT_SHEET: 'Gifts',
   LOG_SHEET: 'Logs',
 
   // ការកំណត់រូបិយប័ណ្ណ (បែងចែក KHR / USD ស្វ័យប្រវត្តិ)
-  EXCHANGE_RATE_KHR: 4050, // អត្រាប្តូរប្រាក់សម្រាប់គណនាសរុបប៉ាន់ស្មាន (1 USD = 4,050 KHR)
-  KHR_THRESHOLD: 4000,     // វាយលេខសុទ្ធ >= 4000 ស្គាល់ជា KHR, ក្រោម 4000 ស្គាល់ជា USD
+  EXCHANGE_RATE_KHR: 4050, // 1 USD = 4,050 KHR
+  KHR_THRESHOLD: 4000,     // លេខសុទ្ធ >= 4000 ស្គាល់ជា KHR, ក្រោម 4000 ស្គាល់ជា USD
 
   // ការកំណត់ Telegram Backup (រៀងរាល់ 10 នាទី)
   TELEGRAM_BOT_TOKEN: '{{TELEGRAM_BOT_TOKEN}}',
@@ -718,7 +787,7 @@ const CONFIG = {
 
   // ការកំណត់ Gmail សម្រាប់ ABA Auto-Sync
   TARGET_GMAIL: 'nangsotheara@gmail.com',
-  ABA_SEARCH_QUERY: '(from:aba OR from:ababank OR subject:"ABA") (received OR transfer OR payment OR USD OR KHR) newer_than:2d',
+  ABA_SEARCH_QUERY: '(from:aba OR from:ababank OR subject:"ABA") (received OR transfer OR payment OR paid OR USD OR KHR) newer_than:2d',
 
   // ការកំណត់ Webhook Security
   WEBHOOK_SECRET: '{{WEBHOOK_SECRET}}'
@@ -728,10 +797,21 @@ const CONFIG = {
 
 function doGet(e) {
   const params = (e && e.parameter) ? e.parameter : {};
-  if (params.action) {
+
+  // គាំទ្រ GET API Fallback (?payload=...) ឬ (?action=read)
+  if (params.payload) {
+    try {
+      const parsed = JSON.parse(params.payload);
+      return createJsonOutput_(handleApiRequest(parsed));
+    } catch (err) {
+      return createJsonOutput_({ ok: false, error: 'Invalid GET payload: ' + err.message });
+    }
+  }
+  if (params.action || params.mode === 'webhook') {
     return createJsonOutput_(handleApiRequest(params));
   }
 
+  // បើបើកតាម Browser ធម្មតា -> បង្ហាញ index.html (បើមាន) ឬ JSON Status
   try {
     return HtmlService.createHtmlOutputFromFile('index')
       .setTitle('ប្រព័ន្ធកត់ត្រាចំណងដៃអាពាហ៍ពិពាហ៍ (KHR/USD)')
@@ -740,8 +820,9 @@ function doGet(e) {
   } catch (err) {
     return createJsonOutput_({
       ok: true,
-      service: 'Wedding Gift API & Webhook v2.0',
-      message: 'API កំពុងដំណើរការធម្មតា! (បើចង់បើកផ្ទៃ UI ពី Apps Script ផ្ទាល់ សូមបង្កើតឯកសារ HTML ឈ្មោះ index)'
+      version: '2.2',
+      service: 'Wedding Gift API & Webhook',
+      message: 'Backend API កំពុងដំណើរការធម្មតា! (សូមបង្កើតឯកសារ HTML ឈ្មោះ index បើចង់បើក UI ពី Apps Script ផ្ទាល់)'
     });
   }
 }
@@ -749,30 +830,45 @@ function doGet(e) {
 function doPost(e) {
   const start = Date.now();
   try {
-    const raw = (e && e.postData && e.postData.contents) ? e.postData.contents : '{}';
-    const payload = JSON.parse(raw);
-
-    if (payload.mode === 'webhook' || payload.secret !== undefined || (!payload.action && (payload.name || payload.text))) {
-      return createJsonOutput_(handleIncomingWebhook_(payload, start));
+    let raw = '{}';
+    if (e && e.postData && e.postData.contents) {
+      raw = e.postData.contents;
+    } else if (e && e.parameter && e.parameter.payload) {
+      raw = e.parameter.payload;
     }
+
+    const payload = JSON.parse(raw);
     return createJsonOutput_(handleApiRequest(payload));
   } catch (err) {
     logEvent_('ERROR', 'doPost', err.message, Date.now() - start);
-    return createJsonOutput_({ ok: false, error: err.message });
+    return createJsonOutput_({ ok: false, error: 'doPost Parse Error: ' + err.message });
   }
 }
 
+/**
+ * មុខងារកណ្តាលសម្រាប់ទាំង doPost, doGet និង google.script.run
+ */
 function handleApiRequest(req) {
   const start = Date.now();
-  const action = (req && req.action) ? String(req.action) : 'read';
+  req = req || {};
 
   try {
+    // ពិនិត្យ Webhook មុនគេ (ដំណើរការទាំងតាម POST និង google.script.run)
+    if (req.mode === 'webhook' || (req.secret !== undefined && !req.action) || (!req.action && (req.name || req.text))) {
+      initSheets_();
+      return handleIncomingWebhook_(req, start);
+    }
+
+    const action = req.action ? String(req.action) : 'read';
     initSheets_();
+
     switch (action) {
       case 'read':
         return getAllData_(start);
       case 'create':
         return createGift_(req.name, req.amount, req.source || 'Manual', req.refId || '', start, req.currency || '');
+      case 'bulk_create':
+        return bulkCreateGifts_(req.items || [], req.source || 'Import', start);
       case 'update':
         return updateGift_(req.id, req.name, req.amount, start, req.currency || '');
       case 'delete':
@@ -780,26 +876,46 @@ function handleApiRequest(req) {
       case 'sync_aba':
         return syncLatestABATransactions(start);
       case 'backup_now':
-        return backupExcelToTelegram(true);
+        return backupExcelToTelegram(true, req.tgToken, req.tgGroup);
       case 'diagnose':
-        return runDiagnostics();
+        return runDiagnostics(req.tgToken, req.tgGroup);
       case 'clear_logs':
         return clearLogs_(start);
       default:
         return { ok: false, error: 'Unknown action: ' + action };
     }
   } catch (err) {
-    logEvent_('ERROR', action, err.message, Date.now() - start);
+    logEvent_('ERROR', String(req.action || req.mode || 'API'), err.message, Date.now() - start);
     return { ok: false, error: err.message };
   }
 }
 
-/* ==================== 2. DATABASE & AUTO MIGRATION ==================== */
+/* ==================== 2. DATABASE & AUTO-RECOVERY (BOUND OR STANDALONE) ==================== */
 
 function getSpreadsheet_() {
-  return CONFIG.SPREADSHEET_ID
-    ? SpreadsheetApp.openById(CONFIG.SPREADSHEET_ID)
-    : SpreadsheetApp.getActiveSpreadsheet();
+  // 1. ប្រើ SPREADSHEET_ID បើអ្នកប្រើបានកំណត់
+  if (CONFIG.SPREADSHEET_ID && String(CONFIG.SPREADSHEET_ID).trim()) {
+    return SpreadsheetApp.openById(String(CONFIG.SPREADSHEET_ID).trim());
+  }
+
+  // 2. ប្រើ Active Spreadsheet បើដាក់កូដក្នុង Google Sheet ផ្ទាល់ (Bound Script)
+  const active = SpreadsheetApp.getActiveSpreadsheet();
+  if (active) return active;
+
+  // 3. បើជា Standalone Script -> ទាញ ឬបង្កើត Spreadsheet ថ្មីស្វ័យប្រវត្តិ (មិនឱ្យ Crash Null)
+  const props = PropertiesService.getScriptProperties();
+  const savedId = props.getProperty('AUTO_SPREADSHEET_ID');
+  if (savedId) {
+    try {
+      return SpreadsheetApp.openById(savedId);
+    } catch (e) {
+      // File might have been deleted, create a new one below
+    }
+  }
+
+  const created = SpreadsheetApp.create('Wedding_Gifts_Database');
+  props.setProperty('AUTO_SPREADSHEET_ID', created.getId());
+  return created;
 }
 
 function initSheets_() {
@@ -809,12 +925,14 @@ function initSheets_() {
   if (!giftSheet) {
     giftSheet = ss.insertSheet(CONFIG.GIFT_SHEET);
     giftSheet.appendRow(['ID', 'Timestamp', 'Name', 'Amount', 'Currency', 'Source', 'RefID']);
+    giftSheet.getRange(1, 1, 1, 7).setFontWeight('bold').setBackground('#F3F4F6');
     giftSheet.setFrozenRows(1);
   } else {
+    // អាប់ដេតស្វ័យប្រវត្តិពីជំនាន់ចាស់ (6 ជួរឈរ -> 7 ជួរឈរ)
     const header5 = String(giftSheet.getRange(1, 5).getValue() || '');
     if (header5 === 'Source') {
       giftSheet.insertColumnAfter(4);
-      giftSheet.getRange(1, 5).setValue('Currency');
+      giftSheet.getRange(1, 5).setValue('Currency').setFontWeight('bold');
       const lastRow = giftSheet.getLastRow();
       if (lastRow > 1) {
         const amounts = giftSheet.getRange(2, 4, lastRow - 1, 1).getValues();
@@ -828,6 +946,7 @@ function initSheets_() {
   if (!logSheet) {
     logSheet = ss.insertSheet(CONFIG.LOG_SHEET);
     logSheet.appendRow(['Timestamp', 'Level', 'Action', 'Message', 'Latency_ms']);
+    logSheet.getRange(1, 1, 1, 5).setFontWeight('bold').setBackground('#F3F4F6');
     logSheet.setFrozenRows(1);
   }
   return { ss, giftSheet, logSheet };
@@ -856,7 +975,7 @@ function detectAmountAndCurrency_(rawVal, explicitCurrency) {
   return { amount: cleanAmount, currency: currency };
 }
 
-/* ==================== 3. DATABASE CRUD ==================== */
+/* ==================== 3. DATABASE CRUD & BULK IMPORT (LOCK-SAFE) ==================== */
 
 function getAllData_(start) {
   const { giftSheet, logSheet } = initSheets_();
@@ -865,7 +984,7 @@ function getAllData_(start) {
 
   let totalUSD = 0;
   let totalKHR = 0;
-  const sourceCounts = { Manual: 0, 'ABA-Gmail': 0, Webhook: 0 };
+  const sourceCounts = { Manual: 0, 'ABA-Gmail': 0, Webhook: 0, Import: 0 };
 
   for (let i = 1; i < giftRows.length; i++) {
     const r = giftRows[i];
@@ -922,7 +1041,10 @@ function getAllData_(start) {
   };
 }
 
-function createGift_(name, amount, source, refId, start, explicitCurrency) {
+/**
+ * មុខងារបញ្ចូលជួរខាងក្នុង (ត្រូវហៅនៅពេលមាន Lock រួចហើយដើម្បីកុំឱ្យ Release Lock មុនពេលកំណត់)
+ */
+function appendGiftRowUnlocked_(giftSheet, name, amount, source, refId, start, explicitCurrency) {
   const cleanName = String(name || '').trim();
   const parsed = detectAmountAndCurrency_(amount, explicitCurrency);
 
@@ -930,42 +1052,75 @@ function createGift_(name, amount, source, refId, start, explicitCurrency) {
     return { ok: false, error: 'សូមបញ្ចូលឈ្មោះ និងទឹកប្រាក់ឱ្យបានត្រឹមត្រូវ' };
   }
 
-  const lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    const { giftSheet } = initSheets_();
-
-    if (refId) {
-      const existingRefs = giftSheet.getRange(1, 7, Math.max(1, giftSheet.getLastRow()), 1)
-        .getValues().flat().map(String);
+  if (refId) {
+    const lastRow = giftSheet.getLastRow();
+    if (lastRow > 1) {
+      const existingRefs = giftSheet.getRange(2, 7, lastRow - 1, 1).getValues().flat().map(String);
       if (existingRefs.indexOf(String(refId)) !== -1) {
         return { ok: true, duplicate: true, message: 'Duplicate RefID skipped' };
       }
     }
+  }
 
-    const id = 'WG-' + Utilities.formatDate(new Date(), 'Asia/Phnom_Penh', 'HHmmss') + '-' + Math.floor(100 + Math.random() * 900);
-    const now = new Date();
-    giftSheet.appendRow([id, now, cleanName, parsed.amount, parsed.currency, source, refId]);
+  const now = new Date();
+  const id = 'WG-' + Utilities.formatDate(now, 'Asia/Phnom_Penh', 'HHmmss') + '-' + Math.floor(100 + Math.random() * 900);
+  giftSheet.appendRow([id, now, cleanName, parsed.amount, parsed.currency, source, refId]);
 
-    const fmtAmt = parsed.currency === 'USD'
-      ? `$${parsed.amount.toLocaleString()}`
-      : `${parsed.amount.toLocaleString()} ៛`;
+  const fmtAmt = parsed.currency === 'USD'
+    ? `$${parsed.amount.toLocaleString()}`
+    : `${Math.round(parsed.amount).toLocaleString()} ៛`;
 
-    logEvent_('INFO', 'CREATE_' + source.toUpperCase(), `${cleanName} | ${fmtAmt}`, Date.now() - start);
+  logEvent_('INFO', 'CREATE_' + String(source).toUpperCase(), `${cleanName} | ${fmtAmt}`, Date.now() - start);
 
-    return {
-      ok: true,
+  return {
+    ok: true,
+    id: id,
+    data: {
       id: id,
-      data: {
-        id: id,
-        timestamp: formatTime_(now),
-        name: cleanName,
-        amount: parsed.amount,
-        currency: parsed.currency,
-        source: source,
-        refId: refId
-      }
-    };
+      timestamp: formatTime_(now),
+      name: cleanName,
+      amount: parsed.amount,
+      currency: parsed.currency,
+      source: source,
+      refId: refId
+    }
+  };
+}
+
+function createGift_(name, amount, source, refId, start, explicitCurrency) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    const { giftSheet } = initSheets_();
+    return appendGiftRowUnlocked_(giftSheet, name, amount, source, refId, start, explicitCurrency);
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+function bulkCreateGifts_(items, source, start) {
+  if (!Array.isArray(items) || !items.length) {
+    return { ok: false, error: 'គ្មានទិន្នន័យសម្រាប់បញ្ចូល' };
+  }
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const { giftSheet } = initSheets_();
+    const now = new Date();
+    const timePart = Utilities.formatDate(now, 'Asia/Phnom_Penh', 'HHmmss');
+    const rowsToAdd = [];
+    for (let i = 0; i < items.length; i++) {
+      const it = items[i] || {};
+      const cleanName = String(it.name || '').trim();
+      const parsed = detectAmountAndCurrency_(it.amount, it.currency || '');
+      if (!cleanName || parsed.amount <= 0) continue;
+      const id = 'WG-' + timePart + '-' + (1000 + i);
+      rowsToAdd.push([id, now, cleanName, parsed.amount, parsed.currency, source, '']);
+    }
+    if (!rowsToAdd.length) return { ok: false, error: 'មិនមានជួរត្រឹមត្រូវទេ' };
+    giftSheet.getRange(giftSheet.getLastRow() + 1, 1, rowsToAdd.length, 7).setValues(rowsToAdd);
+    logEvent_('INFO', 'BULK_IMPORT', `បញ្ចូលច្រើន ${rowsToAdd.length} កំណត់ត្រា`, Date.now() - start);
+    return { ok: true, added: rowsToAdd.length };
   } finally {
     lock.releaseLock();
   }
@@ -983,14 +1138,15 @@ function updateGift_(id, name, amount, start, explicitCurrency) {
   try {
     const { giftSheet } = initSheets_();
     const values = giftSheet.getDataRange().getValues();
+    const targetId = String(id).trim();
     for (let i = 1; i < values.length; i++) {
-      if (String(values[i][0]) === String(id)) {
+      if (String(values[i][0]).trim() === targetId) {
         giftSheet.getRange(i + 1, 3, 1, 3).setValues([[cleanName, parsed.amount, parsed.currency]]);
-        logEvent_('INFO', 'UPDATE', `ID ${id} -> ${cleanName} (${parsed.amount} ${parsed.currency})`, Date.now() - start);
-        return { ok: true, id: id };
+        logEvent_('INFO', 'UPDATE', `ID ${targetId} -> ${cleanName} (${parsed.amount} ${parsed.currency})`, Date.now() - start);
+        return { ok: true, id: targetId };
       }
     }
-    return { ok: false, error: 'រកមិនឃើញ ID: ' + id };
+    return { ok: false, error: 'រកមិនឃើញ ID: ' + targetId };
   } finally {
     lock.releaseLock();
   }
@@ -1004,15 +1160,16 @@ function deleteGift_(id, start) {
   try {
     const { giftSheet } = initSheets_();
     const values = giftSheet.getDataRange().getValues();
+    const targetId = String(id).trim();
     for (let i = 1; i < values.length; i++) {
-      if (String(values[i][0]) === String(id)) {
+      if (String(values[i][0]).trim() === targetId) {
         const deletedName = values[i][2];
         giftSheet.deleteRow(i + 1);
-        logEvent_('WARN', 'DELETE', `លុប ID ${id} (${deletedName})`, Date.now() - start);
-        return { ok: true, id: id };
+        logEvent_('WARN', 'DELETE', `លុប ID ${targetId} (${deletedName})`, Date.now() - start);
+        return { ok: true, id: targetId };
       }
     }
-    return { ok: false, error: 'រកមិនឃើញ ID: ' + id };
+    return { ok: false, error: 'រកមិនឃើញ ID: ' + targetId };
   } finally {
     lock.releaseLock();
   }
@@ -1021,12 +1178,12 @@ function deleteGift_(id, start) {
 /* ==================== 4. WEBHOOK HANDLER ==================== */
 
 function handleIncomingWebhook_(payload, start) {
-  if (CONFIG.WEBHOOK_SECRET && payload.secret !== CONFIG.WEBHOOK_SECRET) {
+  if (CONFIG.WEBHOOK_SECRET && String(payload.secret || '') !== String(CONFIG.WEBHOOK_SECRET)) {
     logEvent_('ERROR', 'WEBHOOK_AUTH', 'Invalid webhook secret', Date.now() - start);
     return { ok: false, code: 401, error: 'Unauthorized: Invalid Webhook Secret' };
   }
 
-  if (payload.test === true) {
+  if (payload.test === true || String(payload.test) === 'true') {
     logEvent_('INFO', 'WEBHOOK_TEST', 'Webhook ping received successfully', Date.now() - start);
     return { ok: true, message: 'Webhook Connected & Authenticated!', timestamp: formatTime_(new Date()) };
   }
@@ -1052,7 +1209,7 @@ function handleIncomingWebhook_(payload, start) {
   return createGift_(name, amount, 'Webhook', refId, start, currency);
 }
 
-/* ==================== 5. AUTO SYNC ABA FROM GMAIL ==================== */
+/* ==================== 5. AUTO SYNC ABA FROM GMAIL (LOCK-SAFE) ==================== */
 
 function syncLatestABATransactions(start) {
   start = start || Date.now();
@@ -1062,8 +1219,8 @@ function syncLatestABATransactions(start) {
   }
 
   try {
-    initSheets_();
-    const activeEmail = Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail();
+    const { giftSheet } = initSheets_();
+    const activeEmail = Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || 'Unknown';
     const threads = GmailApp.search(CONFIG.ABA_SEARCH_QUERY, 0, 10);
     const props = PropertiesService.getScriptProperties();
     const processedRaw = props.getProperty('PROCESSED_MSG_IDS') || '[]';
@@ -1084,7 +1241,7 @@ function syncLatestABATransactions(start) {
         const parsed = parseABAAlertText_(subject + '\n' + body);
 
         if (parsed.amount > 0) {
-          const res = createGift_(parsed.name, parsed.amount, 'ABA-Gmail', 'GMAIL-' + msgId, start, parsed.currency);
+          const res = appendGiftRowUnlocked_(giftSheet, parsed.name, parsed.amount, 'ABA-Gmail', 'GMAIL-' + msgId, start, parsed.currency);
           if (res.ok && !res.duplicate) {
             addedCount++;
             newRecords.push(res.data);
@@ -1141,7 +1298,7 @@ function parseABAAlertText_(text) {
 
   let name = 'ABA Guest';
   const namePatterns = [
-    /(?:paid by|from|sender[:\s]+|transferred by)\s+([A-Za-z\u1780-\u17FF\s\.]{2,40}?)(?:\s+(?:to|via|on|at|with|account|ref|tr\.|id|\(|\.|,|$))/i,
+    /(?:paid by|received from|from|sender[:\s]+|transferred by)\s+([A-Za-z\u1780-\u17FF\s\.]{2,45}?)(?:\s+(?:to|via|on|at|with|account|acc|ref|tr\.|trx|id|\(|\.|,|$))/i,
     /(?:paid by|from|sender[:\s]+)\s+([A-Z\s]{3,35})/
   ];
   for (let i = 0; i < namePatterns.length; i++) {
@@ -1156,33 +1313,56 @@ function parseABAAlertText_(text) {
   return { name: name, amount: amount, currency: currency, refId: refMatch ? refMatch[1] : '' };
 }
 
-/* ==================== 6. BACKUP EXCEL TO TELEGRAM (EVERY 10 MIN) ==================== */
+/* ==================== 6. BACKUP EXCEL TO TELEGRAM (XLSX + CSV FALLBACK) ==================== */
 
-function backupExcelToTelegram(isManual) {
+function backupExcelToTelegram(isManual, overrideToken, overrideGroup) {
   const start = Date.now();
   try {
-    if (!CONFIG.TELEGRAM_BOT_TOKEN || CONFIG.TELEGRAM_BOT_TOKEN.indexOf('YOUR_') === 0) {
+    const botToken = String(overrideToken || CONFIG.TELEGRAM_BOT_TOKEN || '').trim();
+    const groupId = String(overrideGroup || CONFIG.TELEGRAM_GROUP_ID || '').trim();
+    if (!botToken || botToken.indexOf('YOUR_') === 0) {
       throw new Error('មិនទាន់កំណត់ TELEGRAM_BOT_TOKEN នៅក្នុង Code.gs');
+    }
+    if (!groupId) {
+      throw new Error('មិនទាន់កំណត់ TELEGRAM_GROUP_ID នៅក្នុង Code.gs');
     }
 
     const { ss, giftSheet } = initSheets_();
     const ssId = ss.getId();
     const timestamp = Utilities.formatDate(new Date(), 'Asia/Phnom_Penh', 'yyyy-MM-dd_HH-mm');
-    const fileName = `Wedding_Gifts_Backup_${timestamp}.xlsx`;
+    let fileName = `Wedding_Gifts_Backup_${timestamp}.xlsx`;
+    let blob = null;
+    let exportNote = 'Excel (.xlsx)';
 
-    const exportUrl = `https://docs.google.com/spreadsheets/d/${ssId}/export?format=xlsx`;
-    const excelRes = UrlFetchApp.fetch(exportUrl, {
-      headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
-      muteHttpExceptions: true
-    });
-
-    if (excelRes.getResponseCode() !== 200) {
-      throw new Error('Export Excel បរាជ័យ (HTTP ' + excelRes.getResponseCode() + ')');
+    // 1. សាកល្បង Export ជា .xlsx តាម Google Drive API v3 (រួមទាំងធានា Drive OAuth Scope)
+    try {
+      DriveApp.getFileById(ssId).getName(); // ជំរុញឱ្យ Apps Script ស្នើសុំ Drive Scope ស្វ័យប្រវត្តិ
+      const driveExportUrl = `https://www.googleapis.com/drive/v3/files/${ssId}/export?mimeType=application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`;
+      const excelRes = UrlFetchApp.fetch(driveExportUrl, {
+        headers: { Authorization: 'Bearer ' + ScriptApp.getOAuthToken() },
+        muteHttpExceptions: true
+      });
+      if (excelRes.getResponseCode() === 200) {
+        blob = excelRes.getBlob().setName(fileName);
+      }
+    } catch (driveErr) {
+      // Fallback ទៅ CSV UTF-8 ខាងក្រោម
     }
 
-    const blob = excelRes.getBlob().setName(fileName);
-
+    // 2. Fallback: បើ Export .xlsx បរាជ័យ -> បង្កើត .csv (UTF-8 BOM បើកក្នុង Excel ឃើញអក្សរខ្មែរច្បាស់)
     const rows = giftSheet.getDataRange().getValues();
+    if (!blob) {
+      fileName = `Wedding_Gifts_Backup_${timestamp}.csv`;
+      exportNote = 'CSV Excel Fallback';
+      const csvText = '\uFEFF' + rows.map(row =>
+        row.map(cell => {
+          const val = (cell instanceof Date) ? formatTime_(cell) : String(cell == null ? '' : cell);
+          return '"' + val.replace(/"/g, '""') + '"';
+        }).join(',')
+      ).join('\r\n');
+      blob = Utilities.newBlob(csvText, 'text/csv; charset=utf-8', fileName);
+    }
+
     let totalUSD = 0;
     let totalKHR = 0;
     const count = Math.max(0, rows.length - 1);
@@ -1193,22 +1373,23 @@ function backupExcelToTelegram(isManual) {
     }
     const estUSD = (totalUSD + totalKHR / CONFIG.EXCHANGE_RATE_KHR).toFixed(2);
 
+    // ប្រើ HTML parse_mode ដើម្បីការពារ Error ពេលមានសញ្ញា "_" ក្នុងអក្សរ
     const caption =
-      `📦 *Backup ចំណងដៃអាពាហ៍ពិពាហ៍*\n` +
-      `🕒 ពេលវេលា៖ ${formatTime_(new Date())}\n` +
-      `👥 ភ្ញៀវសរុប៖ ${count} នាក់\n` +
-      `💵 ប្រាក់ដុល្លារ៖ $${totalUSD.toLocaleString()}\n` +
-      `🇰🇭 ប្រាក់រៀល៖ ${Math.round(totalKHR).toLocaleString()} ៛\n` +
-      `📊 សរុបប៉ាន់ស្មាន៖ ≈ $${Number(estUSD).toLocaleString()}\n` +
-      `⚙️ ប្រភេទ៖ ${isManual ? 'Manual Backup' : 'Auto Backup (10min)'}`;
+      `📦 <b>Backup ចំណងដៃអាពាហ៍ពិពាហ៍</b>\n` +
+      `🕒 ពេលវេលា៖ ${escapeTgHtml_(formatTime_(new Date()))}\n` +
+      `👥 ភ្ញៀវសរុប៖ <b>${count} នាក់</b>\n` +
+      `💵 ប្រាក់ដុល្លារ៖ <b>$${totalUSD.toLocaleString()}</b>\n` +
+      `🇰🇭 ប្រាក់រៀល៖ <b>${Math.round(totalKHR).toLocaleString()} ៛</b>\n` +
+      `📊 សរុបប៉ាន់ស្មាន៖ <b>≈ $${Number(estUSD).toLocaleString()}</b>\n` +
+      `📄 ទម្រង់៖ ${escapeTgHtml_(exportNote)} | ${isManual ? 'Manual' : 'Auto (10m)'}`;
 
-    const tgUrl = `https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/sendDocument`;
+    const tgUrl = `https://api.telegram.org/bot${botToken}/sendDocument`;
     const tgRes = UrlFetchApp.fetch(tgUrl, {
       method: 'post',
       payload: {
-        chat_id: String(CONFIG.TELEGRAM_GROUP_ID),
+        chat_id: groupId,
         caption: caption,
-        parse_mode: 'Markdown',
+        parse_mode: 'HTML',
         document: blob
       },
       muteHttpExceptions: true
@@ -1227,26 +1408,30 @@ function backupExcelToTelegram(isManual) {
 
 /* ==================== 7. DIAGNOSTICS & TRIGGERS ==================== */
 
-function runDiagnostics() {
+function runDiagnostics(overrideToken, overrideGroup) {
   const start = Date.now();
   const checks = [];
 
+  // 1. Google Sheets DB
   const t1 = Date.now();
+  let ssId = '';
   try {
     const { ss, giftSheet } = initSheets_();
+    ssId = ss.getId();
     checks.push({
       service: 'Google Sheets DB',
       status: 'OK',
       latency: Date.now() - t1,
-      detail: `ភ្ជាប់ជោគជ័យ (${ss.getName()} | ${Math.max(0, giftSheet.getLastRow() - 1)} កំណត់ត្រា)`
+      detail: `${ss.getName()} (${Math.max(0, giftSheet.getLastRow() - 1)} កំណត់ត្រា) | ID: ${ssId.slice(0, 12)}...`
     });
   } catch (e) {
     checks.push({ service: 'Google Sheets DB', status: 'FAIL', latency: Date.now() - t1, detail: e.message });
   }
 
+  // 2. Gmail ABA Sync
   const t2 = Date.now();
   try {
-    const email = Session.getActiveUser().getEmail() || Session.getEffectiveUser().getEmail() || 'Unknown';
+    const email = Session.getEffectiveUser().getEmail() || Session.getActiveUser().getEmail() || 'Unknown';
     const found = GmailApp.search(CONFIG.ABA_SEARCH_QUERY, 0, 5).length;
     const matched = email.toLowerCase() === CONFIG.TARGET_GMAIL.toLowerCase();
     checks.push({
@@ -1259,25 +1444,44 @@ function runDiagnostics() {
     checks.push({ service: 'Gmail ABA Sync', status: 'FAIL', latency: Date.now() - t2, detail: e.message });
   }
 
+  // 3. Telegram Backup Bot
   const t3 = Date.now();
   try {
-    if (!CONFIG.TELEGRAM_BOT_TOKEN || CONFIG.TELEGRAM_BOT_TOKEN.indexOf('YOUR_') === 0) {
+    const botToken = String(overrideToken || CONFIG.TELEGRAM_BOT_TOKEN || '').trim();
+    const groupId = String(overrideGroup || CONFIG.TELEGRAM_GROUP_ID || '').trim();
+    if (!botToken || botToken.indexOf('YOUR_') === 0) {
       throw new Error('មិនទាន់បញ្ចូល TELEGRAM_BOT_TOKEN');
     }
-    const res = UrlFetchApp.fetch(`https://api.telegram.org/bot${CONFIG.TELEGRAM_BOT_TOKEN}/getMe`, { muteHttpExceptions: true });
+    const res = UrlFetchApp.fetch(`https://api.telegram.org/bot${botToken}/getMe`, { muteHttpExceptions: true });
     const json = JSON.parse(res.getContentText());
     if (!json.ok) throw new Error(json.description);
     checks.push({
       service: 'Telegram Backup Bot',
       status: 'OK',
       latency: Date.now() - t3,
-      detail: `Bot @${json.result.username} សកម្ម | Group: ${CONFIG.TELEGRAM_GROUP_ID}`
+      detail: `Bot @${json.result.username} សកម្ម | Group: ${groupId}`
     });
   } catch (e) {
     checks.push({ service: 'Telegram Backup Bot', status: 'FAIL', latency: Date.now() - t3, detail: e.message });
   }
 
+  // 4. Drive Excel Export Permission
   const t4 = Date.now();
+  try {
+    if (!ssId) throw new Error('គ្មាន Spreadsheet ID');
+    const fileName = DriveApp.getFileById(ssId).getName();
+    checks.push({
+      service: 'Drive Excel Export',
+      status: 'OK',
+      latency: Date.now() - t4,
+      detail: `អាចទាញ .xlsx បាន (${fileName})`
+    });
+  } catch (e) {
+    checks.push({ service: 'Drive Excel Export', status: 'WARN', latency: Date.now() - t4, detail: 'ប្រើ CSV Fallback (' + e.message + ')' });
+  }
+
+  // 5. Auto Triggers
+  const t5 = Date.now();
   try {
     const triggers = ScriptApp.getProjectTriggers().map(tr => tr.getHandlerFunction());
     const hasBackup = triggers.indexOf('backupExcelToTelegram') !== -1;
@@ -1285,11 +1489,11 @@ function runDiagnostics() {
     checks.push({
       service: 'Auto Triggers',
       status: (hasBackup && hasGmail) ? 'OK' : 'WARN',
-      latency: Date.now() - t4,
+      latency: Date.now() - t5,
       detail: `Backup 10m: ${hasBackup ? 'ON' : 'OFF'} | Gmail BG: ${hasGmail ? 'ON' : 'OFF'}`
     });
   } catch (e) {
-    checks.push({ service: 'Auto Triggers', status: 'FAIL', latency: Date.now() - t4, detail: e.message });
+    checks.push({ service: 'Auto Triggers', status: 'FAIL', latency: Date.now() - t5, detail: e.message });
   }
 
   const totalLatency = Date.now() - start;
@@ -1297,7 +1501,13 @@ function runDiagnostics() {
   return { ok: true, checks: checks, totalLatency: totalLatency, checkedAt: formatTime_(new Date()) };
 }
 
+/**
+ * ចុច Run មុខងារនេះ ១ ដងក្នុង Apps Script ដើម្បីផ្តល់សិទ្ធិទាំងអស់ និងដំឡើង Trigger ស្វ័យប្រវត្តិ
+ */
 function setupTriggers() {
+  const { ss } = initSheets_();
+  try { DriveApp.getFileById(ss.getId()).getName(); } catch (e) {}
+
   ScriptApp.getProjectTriggers().forEach(tr => ScriptApp.deleteTrigger(tr));
   ScriptApp.newTrigger('backupExcelToTelegram').timeBased().everyMinutes(10).create();
   ScriptApp.newTrigger('syncLatestABATransactions').timeBased().everyMinutes(1).create();
@@ -1321,6 +1531,10 @@ function clearLogs_(start) {
   if (logSheet.getLastRow() > 1) logSheet.deleteRows(2, logSheet.getLastRow() - 1);
   logEvent_('INFO', 'CLEAR_LOGS', 'សម្អាត Log រួចរាល់', Date.now() - start);
   return { ok: true };
+}
+
+function escapeTgHtml_(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 function formatTime_(d) {
@@ -1367,6 +1581,16 @@ function createJsonOutput_(obj) {
     const EXCHANGE_RATE_KHR = 4050;
     const KHR_THRESHOLD = 4000;
 
+    // ការកំណត់លំនាំដើមសម្រាប់ Live API & Telegram Backup
+    const DEFAULT_CONFIG = {
+      apiUrl: 'https://script.google.com/macros/s/AKfycbwoBG72C0T8r5DqYjJtW_NHDvcJTXNdVEJGcuvpJnFp63mR7KhuqlwTbdcJ7OnrOcpR/exec',
+      secret: 'WEDDING_SECRET_2026',
+      interval: 1000,
+      sheetId: '',
+      tgToken: '9134098044:AAElviJrHRi_7wp6Sujm8gguJiI8fvTXN-0',
+      tgGroup: '-5377705940'
+    };
+
     const STATE = {
       gifts: [],
       logs: [],
@@ -1377,47 +1601,119 @@ function createJsonOutput_(obj) {
         estimatedTotalUSD: 0,
         exchangeRate: EXCHANGE_RATE_KHR,
         khrThreshold: KHR_THRESHOLD,
-        sources: { Manual: 0, 'ABA-Gmail': 0, Webhook: 0 }
+        sources: { Manual: 0, 'ABA-Gmail': 0, Webhook: 0, Import: 0 }
       },
-      currencyMode: 'AUTO', // 'AUTO' | 'USD' | 'KHR'
-      oneTapSave: true,
-      lastManualEntry: null,
       knownIds: new Set(),
-      latestHighlightId: null,
       initialLoaded: false,
       soundEnabled: true,
       audioCtx: null,
       abaTimer: null,
       refreshTimer: null,
-      demoTickCounter: 0,
-      demoNextAbaAt: 5,
-      isSyncingAba: false
+      isSyncingAba: false,
+      currencyMode: 'AUTO',
+      oneTapSave: true,
+      lastManualEntry: null,
+      highlightId: null,
+      parsedBulkItems: []
     };
 
     const isInsideGAS = () => (typeof google !== 'undefined' && google.script && google.script.run);
 
     function getConfig() {
+      const savedToken = safeGetStorage('wg_tg_token_v2', '').trim();
+      const savedGroup = safeGetStorage('wg_tg_group_v2', '').trim();
       return {
-        apiUrl: safeGetStorage('wg_api_url', ''),
-        secret: safeGetStorage('wg_secret', 'WEDDING_SECRET_2026'),
-        interval: parseInt(safeGetStorage('wg_interval', '1000'), 10) || 1000
+        apiUrl: safeGetStorage('wg_api_url_v2', DEFAULT_CONFIG.apiUrl),
+        secret: safeGetStorage('wg_secret', DEFAULT_CONFIG.secret),
+        interval: parseInt(safeGetStorage('wg_interval', String(DEFAULT_CONFIG.interval)), 10) || DEFAULT_CONFIG.interval,
+        sheetId: safeGetStorage('wg_sheet_id_v2', DEFAULT_CONFIG.sheetId).trim(),
+        tgToken: savedToken || DEFAULT_CONFIG.tgToken,
+        tgGroup: savedGroup || DEFAULT_CONFIG.tgGroup
       };
     }
 
     function isLiveMode() {
-      return isInsideGAS() || Boolean(getConfig().apiUrl);
+      return isInsideGAS() || Boolean(getConfig().apiUrl.trim());
+    }
+
+    function updateModeUI() {
+      const pill = document.getElementById('modePill');
+      const simBtn = document.getElementById('btnDemoSimTop');
+      if (!pill) return;
+      if (isLiveMode()) {
+        pill.textContent = isInsideGAS() ? 'GAS Live' : 'Live API';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 tracking-wide';
+        if (simBtn) simBtn.textContent = '🏦 ទាញ ABA';
+      } else {
+        pill.textContent = 'Demo Mode';
+        pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 tracking-wide';
+        if (simBtn) simBtn.textContent = '💸 សាក ABA';
+      }
     }
 
     /**
      * ============================================================
-     * 2. CURRENCY DETECTION & FORMATTING HELPERS
+     * 2. LOCAL DEMO ENGINE (USED WHEN API URL IS CLEARED)
      * ============================================================
      */
-    function detectAmountAndCurrency(rawVal, explicitCurrency) {
+    const DEMO_DB_KEY = 'wg_pro_demo_db_v2';
+    const DEMO_ABA_SAMPLES = [
+      { name: 'SOK DARA', amount: 50, currency: 'USD' },
+      { name: 'CHAN SOPHEA', amount: 200000, currency: 'KHR' },
+      { name: 'LY VISAL', amount: 100, currency: 'USD' },
+      { name: 'KIM SOVANN', amount: 100000, currency: 'KHR' },
+      { name: 'HENG RITHY', amount: 60, currency: 'USD' },
+      { name: 'PREAP VANNDA', amount: 400000, currency: 'KHR' }
+    ];
+    let demoAbaCursor = 0;
+
+    function nowFormatted() {
+      const d = new Date();
+      const pad = n => String(n).padStart(2, '0');
+      return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function getSeedDemoDB() {
+      const t = nowFormatted();
+      return {
+        gifts: [
+          { id: 'WG-1001', timestamp: t, name: 'លោក សុខ ដារ៉ា', amount: 50, currency: 'USD', source: 'Manual', refId: '' },
+          { id: 'WG-1002', timestamp: t, name: 'CHAN SOPHEA', amount: 200000, currency: 'KHR', source: 'ABA-Gmail', refId: 'GMAIL-9901' },
+          { id: 'WG-1003', timestamp: t, name: 'កញ្ញា លី ម៉ាលី', amount: 100, currency: 'USD', source: 'Webhook', refId: 'WH-8821' },
+          { id: 'WG-1004', timestamp: t, name: 'លោក ហេង វិសាល', amount: 100000, currency: 'KHR', source: 'Manual', refId: '' }
+        ],
+        logs: [
+          { timestamp: t, level: 'INFO', action: 'SYSTEM_BOOT', message: 'Demo Mode រួចរាល់សម្រាប់សាកល្បង', latency: 12 }
+        ]
+      };
+    }
+
+    function loadDemoDB() {
+      try {
+        const raw = safeGetStorage(DEMO_DB_KEY, '');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.gifts) && Array.isArray(parsed.logs)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        // Ignore parse error and re-seed
+      }
+      const seed = getSeedDemoDB();
+      saveDemoDB(seed);
+      return seed;
+    }
+
+    function saveDemoDB(db) {
+      safeSetStorage(DEMO_DB_KEY, JSON.stringify(db));
+    }
+
+    function parseAmountAndCurrency(rawVal, explicitCurrency = '') {
       const rawStr = String(rawVal || '').trim();
       const exp = String(explicitCurrency || '').toUpperCase().trim();
-
       let currency = '';
+
       if (exp === 'USD' || exp === 'KHR') {
         currency = exp;
       } else if (/(\$|USD)/i.test(rawStr)) {
@@ -1427,114 +1723,23 @@ function createJsonOutput_(obj) {
       }
 
       const num = parseFloat(rawStr.replace(/[^0-9.\-]/g, ''));
-      const cleanAmount = isNaN(num) ? 0 : num;
-
+      const amount = isNaN(num) ? 0 : num;
       if (!currency) {
-        const threshold = STATE.stats.khrThreshold || KHR_THRESHOLD;
-        currency = cleanAmount >= threshold ? 'KHR' : 'USD';
+        currency = amount >= KHR_THRESHOLD ? 'KHR' : 'USD';
       }
-
-      return { amount: cleanAmount, currency };
+      return { amount, currency };
     }
 
-    function formatMoney(amount, currency) {
-      const n = Number(amount || 0);
-      return currency === 'KHR'
-        ? `${Math.round(n).toLocaleString()} ៛`
-        : `$${n.toLocaleString()}`;
-    }
-
-    function formatNowString(offsetSeconds = 0) {
-      const d = new Date(Date.now() - offsetSeconds * 1000);
-      const dd = String(d.getDate()).padStart(2, '0');
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const yyyy = d.getFullYear();
-      const hh = String(d.getHours()).padStart(2, '0');
-      const mi = String(d.getMinutes()).padStart(2, '0');
-      const ss = String(d.getSeconds()).padStart(2, '0');
-      return `${dd}/${mm}/${yyyy} ${hh}:${mi}:${ss}`;
-    }
-
-    /**
-     * ============================================================
-     * 3. BUILT-IN INTERACTIVE DEMO ENGINE (PREVIEW / OFFLINE)
-     * ============================================================
-     */
-    const DEMO_ABA_POOL = [
-      { name: 'សុខ បញ្ញា', amount: 50, currency: 'USD' },
-      { name: 'នួន ចន្ទ្រា', amount: 200000, currency: 'KHR' },
-      { name: 'ស៊ុន ពិសិដ្ឋ', amount: 100, currency: 'USD' },
-      { name: 'មាស ស្រីពៅ', amount: 100000, currency: 'KHR' },
-      { name: 'តាន់ វឌ្ឍនា', amount: 30, currency: 'USD' },
-      { name: 'ផាន រស្មី', amount: 400000, currency: 'KHR' },
-      { name: 'អ៊ុង សំណាង', amount: 70, currency: 'USD' },
-      { name: 'ជួន មករា', amount: 80000, currency: 'KHR' },
-      { name: 'យឹម ដាលីន', amount: 40, currency: 'USD' },
-      { name: 'ឌី សុខុម', amount: 500000, currency: 'KHR' }
-    ];
-    let demoPoolIdx = 0;
-
-    function getSeedDemoDB() {
-      return {
-        gifts: [
-          { id: 'WG-091845-101', timestamp: formatNowString(120), name: 'សុខ ដារ៉ា', amount: 100, currency: 'USD', source: 'ABA-Gmail', refId: 'GMAIL-99812' },
-          { id: 'WG-091522-204', timestamp: formatNowString(310), name: 'ចាន់ ស្រីនាង', amount: 200000, currency: 'KHR', source: 'Manual', refId: '' },
-          { id: 'WG-091109-309', timestamp: formatNowString(540), name: 'លី វិសាល', amount: 50, currency: 'USD', source: 'Webhook', refId: 'WH-88410' },
-          { id: 'WG-090733-412', timestamp: formatNowString(820), name: 'គង់ រតនា', amount: 100000, currency: 'KHR', source: 'ABA-Gmail', refId: 'GMAIL-99740' },
-          { id: 'WG-090218-528', timestamp: formatNowString(1150), name: 'ពេជ្រ សុវណ្ណ', amount: 200, currency: 'USD', source: 'Manual', refId: '' },
-          { id: 'WG-085640-615', timestamp: formatNowString(1540), name: 'ហេង ម៉ាលី', amount: 400000, currency: 'KHR', source: 'Webhook', refId: 'WH-88322' }
-        ],
-        logs: [
-          { timestamp: formatNowString(120), level: 'INFO', action: 'ABA_GMAIL_SYNC', message: 'កត់ត្រាថ្មី 1 ប្រតិបត្តិការ (សុខ ដារ៉ា | $100)', latency: 142 },
-          { timestamp: formatNowString(310), level: 'INFO', action: 'CREATE_MANUAL', message: 'ចាន់ ស្រីនាង | 200,000 ៛', latency: 95 },
-          { timestamp: formatNowString(540), level: 'INFO', action: 'CREATE_WEBHOOK', message: 'លី វិសាល | $50 (Ref: WH-88410)', latency: 118 },
-          { timestamp: formatNowString(900), level: 'INFO', action: 'TELEGRAM_BACKUP', message: 'ផ្ញើ Wedding_Gifts_Backup.xlsx ទៅ Group ជោគជ័យ', latency: 234 }
-        ]
-      };
-    }
-
-    function loadDemoDB() {
-      try {
-        const raw = safeGetStorage('wg_demo_db_v4', '');
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.gifts)) return parsed;
-        }
-      } catch (e) {
-        // Fallback to seed data
-      }
-      const seed = getSeedDemoDB();
-      saveDemoDB(seed);
-      return seed;
-    }
-
-    function saveDemoDB(db) {
-      safeSetStorage('wg_demo_db_v4', JSON.stringify(db));
-    }
-
-    function addDemoLog(db, level, action, message, latency) {
-      db.logs.unshift({
-        timestamp: formatNowString(0),
-        level,
-        action,
-        message,
-        latency: latency || Math.floor(40 + Math.random() * 110)
-      });
-      if (db.logs.length > 50) db.logs.length = 50;
-    }
-
-    function computeDemoStats(gifts) {
+    function computeStats(gifts) {
       let totalUSD = 0;
       let totalKHR = 0;
-      const sources = { Manual: 0, 'ABA-Gmail': 0, Webhook: 0 };
-
+      const sources = { Manual: 0, 'ABA-Gmail': 0, Webhook: 0, Import: 0 };
       gifts.forEach(g => {
         if (g.currency === 'KHR') totalKHR += Number(g.amount || 0);
         else totalUSD += Number(g.amount || 0);
-        const s = g.source || 'Manual';
-        sources[s] = (sources[s] || 0) + 1;
+        const src = g.source || 'Manual';
+        sources[src] = (sources[src] || 0) + 1;
       });
-
       return {
         totalGuests: gifts.length,
         totalUSD: Number(totalUSD.toFixed(2)),
@@ -1546,190 +1751,237 @@ function createJsonOutput_(obj) {
       };
     }
 
-    async function runDemoBackend(payload) {
+    function addDemoLog(db, level, action, message, latency = 18) {
+      db.logs.unshift({ timestamp: nowFormatted(), level, action, message, latency });
+      if (db.logs.length > 50) db.logs = db.logs.slice(0, 50);
+    }
+
+    function runDemoBackend(payload) {
       const start = Date.now();
-      await new Promise(r => setTimeout(r, 90));
       const db = loadDemoDB();
-      const action = payload.action || (payload.mode === 'webhook' ? 'webhook' : 'read');
+
+      if (payload.mode === 'webhook') {
+        const cfg = getConfig();
+        if (payload.secret !== cfg.secret) {
+          addDemoLog(db, 'ERROR', 'WEBHOOK_AUTH', 'Invalid webhook secret', 9);
+          saveDemoDB(db);
+          return { ok: false, error: 'Unauthorized: Invalid Webhook Secret' };
+        }
+        if (payload.test) {
+          addDemoLog(db, 'INFO', 'WEBHOOK_TEST', 'Webhook ping OK (Demo Mode)', 14);
+          saveDemoDB(db);
+          return { ok: true, message: 'Webhook Connected & Authenticated (Demo)!' };
+        }
+      }
+
+      const action = payload.action || 'read';
 
       if (action === 'read') {
         return {
           ok: true,
           gifts: db.gifts,
-          stats: computeDemoStats(db.gifts),
+          stats: computeStats(db.gifts),
           logs: db.logs,
-          latency: Date.now() - start
+          latency: Math.max(8, Date.now() - start)
         };
       }
 
       if (action === 'create') {
         const cleanName = String(payload.name || '').trim();
-        const parsed = detectAmountAndCurrency(payload.amount, payload.currency);
+        const parsed = parseAmountAndCurrency(payload.amount, payload.currency || '');
         if (!cleanName || parsed.amount <= 0) {
           return { ok: false, error: 'សូមបញ្ចូលឈ្មោះ និងទឹកប្រាក់ឱ្យបានត្រឹមត្រូវ' };
         }
-        const now = new Date();
-        const id = 'WG-' + String(now.getHours()).padStart(2, '0') + String(now.getMinutes()).padStart(2, '0') + String(now.getSeconds()).padStart(2, '0') + '-' + Math.floor(100 + Math.random() * 900);
-        const record = {
-          id,
-          timestamp: formatNowString(0),
+        const rec = {
+          id: 'WG-' + Date.now().toString().slice(-5) + '-' + Math.floor(10 + Math.random() * 89),
+          timestamp: nowFormatted(),
           name: cleanName,
           amount: parsed.amount,
           currency: parsed.currency,
           source: payload.source || 'Manual',
           refId: payload.refId || ''
         };
-        db.gifts.unshift(record);
-        addDemoLog(db, 'INFO', 'CREATE_' + record.source.toUpperCase(), `${record.name} | ${formatMoney(record.amount, record.currency)}`, Date.now() - start);
+        db.gifts.unshift(rec);
+        addDemoLog(db, 'INFO', 'CREATE_' + rec.source.toUpperCase(), `${rec.name} | ${formatMoney(rec.amount, rec.currency)}`, 15);
         saveDemoDB(db);
-        return { ok: true, id, data: record };
+        return { ok: true, id: rec.id, data: rec };
+      }
+
+      if (action === 'bulk_create') {
+        const items = Array.isArray(payload.items) ? payload.items : [];
+        let added = 0;
+        items.forEach((it, idx) => {
+          const cleanName = String(it.name || '').trim();
+          const parsed = parseAmountAndCurrency(it.amount, it.currency || '');
+          if (!cleanName || parsed.amount <= 0) return;
+          db.gifts.unshift({
+            id: 'WG-IMP-' + (Date.now() + idx).toString().slice(-6),
+            timestamp: nowFormatted(),
+            name: cleanName,
+            amount: parsed.amount,
+            currency: parsed.currency,
+            source: payload.source || 'Import',
+            refId: ''
+          });
+          added++;
+        });
+        addDemoLog(db, 'INFO', 'BULK_IMPORT', `បញ្ចូលច្រើន ${added} កំណត់ត្រា (Demo)`, 22);
+        saveDemoDB(db);
+        return { ok: true, added };
       }
 
       if (action === 'update') {
         const cleanName = String(payload.name || '').trim();
-        const parsed = detectAmountAndCurrency(payload.amount, payload.currency);
+        const parsed = parseAmountAndCurrency(payload.amount, payload.currency || '');
         if (!payload.id || !cleanName || parsed.amount <= 0) {
           return { ok: false, error: 'ទិន្នន័យកែប្រែមិនត្រឹមត្រូវ' };
         }
         const idx = db.gifts.findIndex(g => g.id === payload.id);
-        if (idx === -1) return { ok: false, error: 'រកមិនឃើញកំណត់ត្រាទេ' };
+        if (idx === -1) return { ok: false, error: 'រកមិនឃើញ ID' };
         db.gifts[idx].name = cleanName;
         db.gifts[idx].amount = parsed.amount;
         db.gifts[idx].currency = parsed.currency;
-        addDemoLog(db, 'INFO', 'UPDATE', `ID ${payload.id} -> ${cleanName} (${formatMoney(parsed.amount, parsed.currency)})`, Date.now() - start);
+        addDemoLog(db, 'INFO', 'UPDATE', `កែប្រែ ${cleanName} (${formatMoney(parsed.amount, parsed.currency)})`, 14);
         saveDemoDB(db);
         return { ok: true, id: payload.id };
       }
 
       if (action === 'delete') {
         const idx = db.gifts.findIndex(g => g.id === payload.id);
-        if (idx === -1) return { ok: false, error: 'រកមិនឃើញកំណត់ត្រាទេ' };
+        if (idx === -1) return { ok: false, error: 'រកមិនឃើញ ID' };
         const removed = db.gifts.splice(idx, 1)[0];
-        addDemoLog(db, 'WARN', 'DELETE', `លុប ID ${payload.id} (${removed.name})`, Date.now() - start);
+        addDemoLog(db, 'WARN', 'DELETE', `លុប ${removed.name}`, 12);
         saveDemoDB(db);
         return { ok: true, id: payload.id };
       }
 
       if (action === 'sync_aba') {
-        const forceDemo = Boolean(payload.forceDemo);
-        if (!forceDemo) {
-          STATE.demoTickCounter++;
-          if (STATE.demoTickCounter < STATE.demoNextAbaAt) {
-            return { ok: true, added: 0, records: [], latency: Date.now() - start };
-          }
-          STATE.demoTickCounter = 0;
-          STATE.demoNextAbaAt = 4 + Math.floor(Math.random() * 5);
+        if (!payload.forceDemoAdd && Math.random() > 0.35) {
+          return { ok: true, added: 0, records: [], latency: 19 };
         }
-
-        const item = DEMO_ABA_POOL[demoPoolIdx % DEMO_ABA_POOL.length];
-        demoPoolIdx++;
-        const id = 'WG-ABA-' + Math.floor(100000 + Math.random() * 899999);
+        const sample = DEMO_ABA_SAMPLES[demoAbaCursor % DEMO_ABA_SAMPLES.length];
+        demoAbaCursor++;
         const rec = {
-          id,
-          timestamp: formatNowString(0),
-          name: item.name,
-          amount: item.amount,
-          currency: item.currency,
+          id: 'WG-ABA-' + Date.now().toString().slice(-5),
+          timestamp: nowFormatted(),
+          name: sample.name,
+          amount: sample.amount,
+          currency: sample.currency,
           source: 'ABA-Gmail',
-          refId: 'GMAIL-' + Math.floor(10000 + Math.random() * 89999)
+          refId: 'GMAIL-' + Math.floor(100000 + Math.random() * 899999)
         };
         db.gifts.unshift(rec);
-        addDemoLog(db, 'INFO', 'ABA_GMAIL_SYNC', `កត់ត្រាថ្មី 1 ប្រតិបត្តិការ (${rec.name} | ${formatMoney(rec.amount, rec.currency)})`, Date.now() - start);
+        addDemoLog(db, 'INFO', 'ABA_GMAIL_SYNC', `ABA ចូលថ្មី៖ ${rec.name} (${formatMoney(rec.amount, rec.currency)})`, 26);
         saveDemoDB(db);
-        return { ok: true, added: 1, records: [rec], latency: Date.now() - start };
-      }
-
-      if (action === 'webhook') {
-        const cfg = getConfig();
-        if (payload.secret !== cfg.secret) {
-          addDemoLog(db, 'ERROR', 'WEBHOOK_AUTH', 'Invalid webhook secret', Date.now() - start);
-          saveDemoDB(db);
-          return { ok: false, error: 'Unauthorized: Invalid Webhook Secret' };
-        }
-        addDemoLog(db, 'INFO', 'WEBHOOK_TEST', 'Webhook ping received & authenticated (Demo)', Date.now() - start);
-        saveDemoDB(db);
-        return { ok: true, message: 'Webhook Connected & Authenticated! (Demo)' };
+        return { ok: true, added: 1, records: [rec], latency: 26 };
       }
 
       if (action === 'backup_now') {
-        const stats = computeDemoStats(db.gifts);
-        const d = new Date();
-        const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}_${String(d.getHours()).padStart(2, '0')}-${String(d.getMinutes()).padStart(2, '0')}`;
-        const fileName = `Wedding_Gifts_Backup_${stamp}.xlsx`;
-        addDemoLog(db, 'INFO', 'TELEGRAM_BACKUP', `ផ្ញើ ${fileName} ទៅ Telegram Group ជោគជ័យ (Demo)`, 215);
+        const fileName = `Wedding_Gifts_Backup_DEMO.xlsx`;
+        addDemoLog(db, 'INFO', 'TELEGRAM_BACKUP', `ផ្ញើ ${fileName} (Demo Mode)`, 35);
         saveDemoDB(db);
-        return { ok: true, fileName, totalUSD: stats.totalUSD, totalKHR: stats.totalKHR, latency: 215 };
+        return { ok: true, fileName, guests: db.gifts.length, latency: 35 };
       }
 
       if (action === 'diagnose') {
+        const cfg = getConfig();
         const checks = [
-          { service: 'Google Sheets DB', status: 'OK', latency: 64, detail: `Demo Storage សកម្ម (${db.gifts.length} កំណត់ត្រា)` },
-          { service: 'Gmail ABA Sync', status: 'OK', latency: 82, detail: 'គណនី៖ nangsotheara@gmail.com (Simulation Ready)' },
-          { service: 'Telegram Backup Bot', status: 'OK', latency: 118, detail: 'Bot @WeddingBackupBot សកម្ម | Auto 10min' },
-          { service: 'Auto Triggers', status: 'OK', latency: 24, detail: 'Backup 10m: ON | Gmail BG: ON' }
+          { service: 'Google Sheets DB', status: 'OK', latency: 18, detail: `Demo Storage សកម្ម (${db.gifts.length} កំណត់ត្រា)` },
+          { service: 'Gmail ABA Sync', status: 'OK', latency: 24, detail: 'គណនី៖ nangsotheara@gmail.com (Demo Simulator)' },
+          { service: 'Telegram Backup Bot', status: 'OK', latency: 31, detail: `Group: ${cfg.tgGroup || '-5377705940'} (Demo)` },
+          { service: 'Auto Triggers', status: 'OK', latency: 11, detail: 'Backup 10m: ON | Gmail BG: ON' }
         ];
-        const totalLatency = checks.reduce((s, c) => s + c.latency, 0);
-        addDemoLog(db, 'INFO', 'DIAGNOSE', `បានតេស្ត ${checks.length} សេវាកម្ម — ជោគជ័យទាំងអស់`, totalLatency);
+        addDemoLog(db, 'INFO', 'DIAGNOSE', 'បានតេស្ត 4 សេវាកម្ម (Demo Mode)', 84);
         saveDemoDB(db);
-        return { ok: true, checks, totalLatency };
+        return { ok: true, checks, totalLatency: 84, checkedAt: nowFormatted() };
       }
 
       if (action === 'clear_logs') {
         db.logs = [];
-        addDemoLog(db, 'INFO', 'CLEAR_LOGS', 'សម្អាត Log រួចរាល់', 18);
+        addDemoLog(db, 'INFO', 'CLEAR_LOGS', 'សម្អាត Log រួចរាល់', 5);
         saveDemoDB(db);
         return { ok: true };
       }
 
-      return { ok: false, error: 'Unknown action: ' + action };
+      return { ok: false, error: 'Unknown action' };
     }
 
     /**
      * ============================================================
-     * 4. UNIFIED BACKEND BRIDGE (GAS / FETCH API / DEMO MODE)
+     * 3. UNIFIED BACKEND BRIDGE (GAS / LIVE FETCH + GET FALLBACK / DEMO)
      * ============================================================
      */
-    function callBackend(payload) {
+    async function parseGasResponse(res) {
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch (parseErr) {
+        if (/accounts\.google\.com|ServiceLogin|Sign in/i.test(text)) {
+          throw new Error('Web App ជាប់សិទ្ធិ Login — សូម Deploy ជា Execute as: Me និង Who has access: Anyone');
+        }
+        if (/Script function not found|Exception:/i.test(text)) {
+          throw new Error('កូដ Backend ក្នុង Apps Script មានកំហុស — សូមចម្លង Code.gs v2.2 ហើយ Deploy ជា New version');
+        }
+        throw new Error('ទទួលបានទិន្នន័យមិនមែន JSON ពី Web App (HTTP ' + res.status + ')');
+      }
+    }
+
+    async function callBackend(payload) {
+      updateModeUI();
+
+      // Case 1: Running natively inside Google Apps Script Web App
       if (isInsideGAS()) {
         return new Promise((resolve, reject) => {
           google.script.run
             .withSuccessHandler(resolve)
-            .withFailureHandler(err => reject(new Error(err.message || 'GAS Error')))
+            .withFailureHandler(err => reject(new Error(err && err.message ? err.message : 'GAS Error')))
             .handleApiRequest(payload);
         });
       }
 
+      // Case 2: External browser connected to Live Apps Script Web App URL
       const cfg = getConfig();
-      if (cfg.apiUrl) {
-        return fetch(cfg.apiUrl, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        }).then(r => {
-          if (!r.ok) throw new Error('HTTP ' + r.status);
-          return r.json();
-        });
+      const apiUrl = (cfg.apiUrl || '').trim();
+      if (apiUrl) {
+        try {
+          // credentials: 'omit' ការពារកំហុស GAS ពេល Login គណនី Google ច្រើនក្នុង Browser
+          const res = await fetch(apiUrl, {
+            method: 'POST',
+            redirect: 'follow',
+            credentials: 'omit',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          return await parseGasResponse(res);
+        } catch (postErr) {
+          // Fallback ទៅ GET សម្រាប់សំណើអាន/តេស្ត បើ POST ជាប់បញ្ហា Network/CORS
+          const safeGetActions = ['read', 'diagnose', 'sync_aba'];
+          if (payload && safeGetActions.includes(payload.action)) {
+            const sep = apiUrl.includes('?') ? '&' : '?';
+            const getUrl = `${apiUrl}${sep}payload=${encodeURIComponent(JSON.stringify(payload))}`;
+            const resGet = await fetch(getUrl, { method: 'GET', redirect: 'follow', credentials: 'omit' });
+            return await parseGasResponse(resGet);
+          }
+          throw postErr;
+        }
       }
 
+      // Case 3: Local Interactive Demo Engine
       return runDemoBackend(payload);
     }
 
     /**
      * ============================================================
-     * 5. WEB AUDIO API (ABA CHIME & QUICK TICK SOUNDS)
+     * 4. WEB AUDIO API (ABA CHIME & QUICK TICK SOUND)
      * ============================================================
      */
     function initAudioContext() {
-      try {
-        if (!STATE.audioCtx) {
-          const AudioCtx = window.AudioContext || window.webkitAudioContext;
-          if (AudioCtx) STATE.audioCtx = new AudioCtx();
-        }
-        if (STATE.audioCtx && STATE.audioCtx.state === 'suspended') {
-          STATE.audioCtx.resume();
-        }
-      } catch (e) {
-        // Ignore audio restriction until user gesture
+      if (!STATE.audioCtx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) STATE.audioCtx = new AudioCtx();
+      }
+      if (STATE.audioCtx && STATE.audioCtx.state === 'suspended') {
+        STATE.audioCtx.resume().catch(() => {});
       }
     }
 
@@ -1745,7 +1997,6 @@ function createJsonOutput_(obj) {
           { freq: 1318.5, start: 0.12, dur: 0.18, vol: 0.30 },
           { freq: 1568.0, start: 0.24, dur: 0.42, vol: 0.34 }
         ];
-
         notes.forEach(n => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1760,11 +2011,11 @@ function createJsonOutput_(obj) {
           osc.stop(now + n.start + n.dur + 0.02);
         });
       } catch (e) {
-        // Deferred until interaction
+        // Ignore browser autoplay block until first click
       }
     }
 
-    function playQuickTick() {
+    function playTickSound() {
       if (!STATE.soundEnabled) return;
       try {
         initAudioContext();
@@ -1775,16 +2026,15 @@ function createJsonOutput_(obj) {
         const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(880, now);
-        osc.frequency.exponentialRampToValueAtTime(1320, now + 0.06);
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.exponentialRampToValueAtTime(0.18, now + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.14, now + 0.01);
         gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.09);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.1);
       } catch (e) {
-        // Ignore
+        // Ignore audio error
       }
     }
 
@@ -1806,132 +2056,123 @@ function createJsonOutput_(obj) {
     function testAbaSound() {
       initAudioContext();
       playAbaChime();
-      showAbaBanner('តេស្តសំឡេងរោទ៍ ABA', '+$50 / +200,000 ៛');
+      showAbaBanner('តេស្តសំឡេង ABA', '+$50.00 / +200,000 ៛');
     }
 
     function showAbaBanner(name, amountText) {
-      const txtEl = document.getElementById('abaAlertText');
+      const txt = document.getElementById('abaAlertText');
       const el = document.getElementById('abaAlertBanner');
-      if (!txtEl || !el) return;
-      txtEl.textContent = `${name} — ${amountText}`;
+      if (!txt || !el) return;
+      txt.textContent = `${name} — ${amountText}`;
       el.classList.remove('hidden');
-      const inner = el.firstElementChild;
-      if (inner) {
-        inner.classList.remove('aba-banner-anim');
-        void inner.offsetWidth;
-        inner.classList.add('aba-banner-anim');
-      }
       clearTimeout(el._timer);
       el._timer = setTimeout(() => el.classList.add('hidden'), 6000);
     }
 
     function hideAbaBanner() {
-      const el = document.getElementById('abaAlertBanner');
-      if (el) el.classList.add('hidden');
+      document.getElementById('abaAlertBanner')?.classList.add('hidden');
     }
 
     document.addEventListener('click', () => initAudioContext(), { once: true });
 
     /**
      * ============================================================
-     * 6. FAST ENTRY CONTROLS (CURRENCY MODE, QUICK PRESETS, 1-TAP, UNDO)
+     * 5. QUICK ENTRY & AUTO KHR/USD CONTROLS
      * ============================================================
      */
-    function updateLiveCurrencyPill(inputId, pillId) {
-      const inputEl = document.getElementById(inputId);
-      const pill = document.getElementById(pillId);
-      if (!inputEl || !pill) return;
-
-      const s = String(inputEl.value || '').trim();
-      const forcedCur = (inputId === 'inputAmount' && STATE.currencyMode !== 'AUTO') ? STATE.currencyMode : '';
-
-      const isMain = inputId === 'inputAmount';
-      const basePos = isMain
-        ? 'font-num absolute right-2.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors select-none'
-        : 'font-num absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold transition-colors select-none';
-
-      if (!s && !forcedCur) {
-        pill.textContent = 'AUTO';
-        pill.className = `${basePos} bg-gray-200 text-gray-600`;
-        return;
-      }
-
-      const parsed = detectAmountAndCurrency(s || '1', forcedCur);
-      if (!forcedCur && parsed.amount <= 0) {
-        pill.textContent = 'AUTO';
-        pill.className = `${basePos} bg-gray-200 text-gray-600`;
-      } else if (parsed.currency === 'USD') {
-        pill.textContent = 'USD $';
-        pill.className = `${basePos} bg-emerald-100 text-emerald-800 border border-emerald-200`;
-      } else {
-        pill.textContent = 'KHR ៛';
-        pill.className = `${basePos} bg-blue-100 text-blue-800 border border-blue-200`;
-      }
+    function formatMoney(amount, currency) {
+      const n = Number(amount || 0);
+      return currency === 'KHR' ? `${Math.round(n).toLocaleString()} ៛` : `$${n.toLocaleString()}`;
     }
 
     function setCurrencyMode(mode) {
       STATE.currencyMode = mode;
-      const activeAuto = 'px-2.5 py-1 rounded-lg bg-[#111318] text-[#DCF763] shadow-sm transition';
-      const activeUsd = 'px-2.5 py-1 rounded-lg bg-emerald-600 text-white shadow-sm transition';
-      const activeKhr = 'px-2.5 py-1 rounded-lg bg-blue-600 text-white shadow-sm transition';
-      const inactive = 'px-2.5 py-1 rounded-lg text-gray-600 hover:text-gray-900 transition';
-
-      const bAuto = document.getElementById('curBtnAUTO');
-      const bUsd = document.getElementById('curBtnUSD');
-      const bKhr = document.getElementById('curBtnKHR');
-      if (bAuto) bAuto.className = mode === 'AUTO' ? activeAuto : inactive;
-      if (bUsd) bUsd.className = mode === 'USD' ? activeUsd : inactive;
-      if (bKhr) bKhr.className = mode === 'KHR' ? activeKhr : inactive;
+      const modes = ['AUTO', 'USD', 'KHR'];
+      modes.forEach(m => {
+        const btn = document.getElementById('curBtn' + m);
+        if (!btn) return;
+        if (m === mode) {
+          btn.className = 'px-2.5 py-1 rounded-lg bg-[#111318] text-[#DCF763] shadow-sm transition';
+        } else {
+          btn.className = 'px-2.5 py-1 rounded-lg text-gray-600 hover:text-gray-900 transition';
+        }
+      });
       updateLiveCurrencyPill('inputAmount', 'liveCurPill');
     }
 
     function toggleOneTapSave() {
-      const el = document.getElementById('oneTapSaveToggle');
-      STATE.oneTapSave = el ? el.checked : true;
-      safeSetStorage('wg_one_tap_save', STATE.oneTapSave ? '1' : '0');
-      showToast(STATE.oneTapSave
-        ? '⚡ បើក 1-Tap Save (ចុចប៊ូតុងលុយរក្សាទុកភ្លាម)'
-        : '📝 បិទ 1-Tap Save (ចុចប៊ូតុងលុយគ្រាន់តែបំពេញប្រអប់)');
+      const checked = Boolean(document.getElementById('oneTapSaveToggle')?.checked);
+      STATE.oneTapSave = checked;
+      safeSetStorage('wg_one_tap_save', checked ? '1' : '0');
+      showToast(checked ? '⚡ បើក 1-Tap Save៖ ចុចលេខរក្សាទុកភ្លាម' : '📝 បិទ 1-Tap Save៖ ចុចលេខគ្រាន់តែបំពេញ');
     }
 
-    async function quickPickAmount(amount, currency) {
-      initAudioContext();
-      const nameEl = document.getElementById('inputName');
-      const amtEl = document.getElementById('inputAmount');
+    function detectCurrencyClient(rawVal, respectMode = true) {
+      const s = String(rawVal || '').trim();
+      if (/(\$|USD)/i.test(s)) return 'USD';
+      if (/(៛|KHR|រៀល)/i.test(s)) return 'KHR';
+      if (respectMode && (STATE.currencyMode === 'USD' || STATE.currencyMode === 'KHR')) {
+        return STATE.currencyMode;
+      }
+      const num = parseFloat(s.replace(/[^0-9.\-]/g, ''));
+      if (isNaN(num) || num <= 0) return '';
+      return num >= (STATE.stats.khrThreshold || KHR_THRESHOLD) ? 'KHR' : 'USD';
+    }
 
-      setCurrencyMode(currency);
-      amtEl.value = String(amount);
-      updateLiveCurrencyPill('inputAmount', 'liveCurPill');
+    function updateLiveCurrencyPill(inputId, pillId) {
+      const inputEl = document.getElementById(inputId);
+      const pill = document.getElementById(pillId);
+      if (!inputEl || !pill) return;
+      const respectMode = inputId === 'inputAmount';
+      const cur = detectCurrencyClient(inputEl.value, respectMode);
+      const isMain = pillId === 'liveCurPill';
+      const basePos = isMain
+        ? 'font-num absolute right-2.5 top-1/2 -translate-y-1/2 px-3 py-1.5 rounded-xl text-xs font-extrabold transition-colors select-none'
+        : 'font-num absolute right-2.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-xl text-[11px] font-extrabold select-none';
 
-      if (STATE.oneTapSave) {
-        if (!nameEl.value.trim()) {
-          nameEl.focus();
-          showToast(`✍️ សូមបញ្ចូលឈ្មោះភ្ញៀវសិន (បានជ្រើស ${formatMoney(amount, currency)})`);
-          return;
-        }
-        await performManualSave(nameEl.value.trim(), String(amount), currency, true);
+      if (cur === 'USD') {
+        pill.textContent = 'USD $';
+        pill.className = basePos + ' bg-emerald-100 text-emerald-700';
+      } else if (cur === 'KHR') {
+        pill.textContent = 'KHR ៛';
+        pill.className = basePos + ' bg-blue-100 text-blue-700';
       } else {
-        if (!nameEl.value.trim()) nameEl.focus();
-        else document.getElementById('btnSave')?.focus();
+        pill.textContent = 'AUTO';
+        pill.className = basePos + ' bg-gray-200 text-gray-600';
       }
     }
 
     function handleNameKeydown(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        const amtVal = document.getElementById('inputAmount').value.trim();
-        if (amtVal) {
-          document.getElementById('giftForm').requestSubmit();
-        } else {
-          document.getElementById('inputAmount').focus();
-        }
+        document.getElementById('inputAmount')?.focus();
       }
     }
 
     function handleAmountKeydown(e) {
       if (e.key === 'Enter') {
         e.preventDefault();
-        document.getElementById('giftForm').requestSubmit();
+        document.getElementById('giftForm')?.requestSubmit();
+      }
+    }
+
+    function quickPickAmount(amount, currency) {
+      initAudioContext();
+      const nameEl = document.getElementById('inputName');
+      const amtEl = document.getElementById('inputAmount');
+      if (!amtEl || !nameEl) return;
+
+      setCurrencyMode(currency);
+      amtEl.value = String(amount);
+      updateLiveCurrencyPill('inputAmount', 'liveCurPill');
+
+      if (STATE.oneTapSave && nameEl.value.trim()) {
+        document.getElementById('giftForm')?.requestSubmit();
+      } else if (!nameEl.value.trim()) {
+        nameEl.focus();
+        showToast(`✨ បានជ្រើស ${formatMoney(amount, currency)} — សូមវាយឈ្មោះភ្ញៀវ`);
+      } else {
+        amtEl.focus();
       }
     }
 
@@ -1939,29 +2180,26 @@ function createJsonOutput_(obj) {
       const bar = document.getElementById('lastSavedBar');
       const txt = document.getElementById('lastSavedText');
       if (!bar || !txt) return;
-      if (STATE.lastManualEntry) {
-        txt.textContent = `${STATE.lastManualEntry.name} — ${formatMoney(STATE.lastManualEntry.amount, STATE.lastManualEntry.currency)}`;
-        bar.classList.remove('hidden');
-      } else {
+      if (!STATE.lastManualEntry) {
         bar.classList.add('hidden');
+        return;
       }
+      const item = STATE.lastManualEntry;
+      txt.textContent = `${item.name} — ${formatMoney(item.amount, item.currency)}`;
+      bar.classList.remove('hidden');
     }
 
     async function undoLastManualEntry() {
-      if (!STATE.lastManualEntry) return;
+      if (!STATE.lastManualEntry || !STATE.lastManualEntry.id) return;
       const target = STATE.lastManualEntry;
       const btn = document.getElementById('btnUndoLast');
       if (btn) btn.disabled = true;
       try {
         const res = await callBackend({ action: 'delete', id: target.id });
         if (!res.ok) throw new Error(res.error);
-        document.getElementById('inputName').value = target.name;
-        document.getElementById('inputAmount').value = String(target.amount);
-        setCurrencyMode(target.currency || 'AUTO');
         STATE.lastManualEntry = null;
         renderLastSavedBar();
-        document.getElementById('inputName').focus();
-        showToast(`↩️ បានលុបចេញវិញ៖ ${target.name} (${formatMoney(target.amount, target.currency)})`);
+        showToast(`↩️ បានលុបចេញវិញ៖ ${target.name}`);
         await loadAllData(true);
       } catch (err) {
         showToast('❌ ' + err.message);
@@ -1972,40 +2210,24 @@ function createJsonOutput_(obj) {
 
     /**
      * ============================================================
-     * 7. CORE CRUD OPERATIONS & MODALS
+     * 6. CRUD ACTIONS (READ, CREATE, BULK IMPORT, UPDATE, DELETE)
      * ============================================================
      */
-    function updateModePill() {
-      const pill = document.getElementById('modePill');
-      const simBtn = document.getElementById('btnDemoSimTop');
-      if (!pill) return;
-      if (isLiveMode()) {
-        pill.textContent = 'Live API';
-        pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 tracking-wide';
-        if (simBtn) simBtn.classList.add('hidden');
-      } else {
-        pill.textContent = 'Demo Mode';
-        pill.className = 'px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 tracking-wide';
-        if (simBtn) simBtn.classList.remove('hidden');
-      }
-    }
-
     async function loadAllData(silent = false) {
-      updateModePill();
+      updateModeUI();
       try {
         const res = await callBackend({ action: 'read' });
-        if (!res.ok) throw new Error(res.error || 'មិនអាចទាញទិន្នន័យបាន');
+        if (!res || !res.ok) throw new Error((res && res.error) || 'មិនអាចទាញទិន្នន័យបានទេ');
 
         const incomingGifts = res.gifts || [];
-
         if (STATE.initialLoaded) {
-          const newAuto = incomingGifts.filter(
+          const newAutoTx = incomingGifts.filter(
             g => !STATE.knownIds.has(g.id) && (g.source === 'ABA-Gmail' || g.source === 'Webhook')
           );
-          if (newAuto.length > 0) {
+          if (newAutoTx.length > 0) {
             playAbaChime();
-            const latest = newAuto[0];
-            STATE.latestHighlightId = latest.id;
+            const latest = newAutoTx[0];
+            STATE.highlightId = latest.id;
             showAbaBanner(latest.name, '+' + formatMoney(latest.amount, latest.currency));
           }
         }
@@ -2019,12 +2241,16 @@ function createJsonOutput_(obj) {
         renderStats();
         renderTable();
         renderLogs();
-
+        if (!silent) showToast(`✅ ទាញទិន្នន័យរួចរាល់ (${res.latency || 0}ms)`);
+      } catch (e) {
         if (!silent) {
-          showToast(`✅ ទាញទិន្នន័យរួចរាល់ (${res.latency || 0}ms)`);
+          showToast('❌ ' + e.message);
         }
-      } catch (err) {
-        if (!silent) showToast('❌ ' + err.message);
+        // Keep table readable instead of stuck on loading
+        const body = document.getElementById('giftTableBody');
+        if (body && !STATE.gifts.length) {
+          body.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-rose-500 text-xs font-semibold">⚠️ ការភ្ជាប់ Live API បរាជ័យ៖ ${escapeHtml(e.message)}<br/><span class="text-gray-400 font-normal">ចុច ⚙️ កំណត់ ដើម្បីពិនិត្យ URL ឬប្តូរទៅ Demo Mode</span></td></tr>`;
+        }
       }
     }
 
@@ -2033,53 +2259,46 @@ function createJsonOutput_(obj) {
       initAudioContext();
       const nameEl = document.getElementById('inputName');
       const amtEl = document.getElementById('inputAmount');
-      const explicitCur = STATE.currencyMode !== 'AUTO' ? STATE.currencyMode : '';
-      await performManualSave(nameEl.value.trim(), amtEl.value.trim(), explicitCur, false);
-    }
-
-    async function performManualSave(name, amount, explicitCurrency, isQuickTap) {
-      const nameEl = document.getElementById('inputName');
-      const amtEl = document.getElementById('inputAmount');
       const btn = document.getElementById('btnSave');
 
-      if (!name || !amount) {
-        showToast('⚠️ សូមបញ្ចូលឈ្មោះ និងទឹកប្រាក់ឱ្យបានត្រឹមត្រូវ');
+      const nameVal = nameEl.value.trim();
+      const amtVal = amtEl.value.trim();
+      if (!nameVal || !amtVal) {
+        showToast('⚠️ សូមបញ្ចូលឈ្មោះ និងទឹកប្រាក់');
         return;
       }
 
+      const explicitCur = STATE.currencyMode === 'AUTO' ? '' : STATE.currencyMode;
       btn.disabled = true;
       btn.style.opacity = '0.65';
 
       try {
         const res = await callBackend({
           action: 'create',
-          name,
-          amount,
-          currency: explicitCurrency,
+          name: nameVal,
+          amount: amtVal,
+          currency: explicitCur,
           source: 'Manual'
         });
         if (!res.ok) throw new Error(res.error);
 
-        if (isQuickTap) playQuickTick();
-
+        playTickSound();
         if (res.id) {
           STATE.knownIds.add(res.id);
-          STATE.latestHighlightId = res.id;
-          STATE.lastManualEntry = {
-            id: res.id,
-            name: res.data.name,
-            amount: res.data.amount,
-            currency: res.data.currency
-          };
+          STATE.highlightId = res.id;
+        }
+        if (res.data) {
+          STATE.lastManualEntry = res.data;
           renderLastSavedBar();
+          showToast(`✅ បញ្ចូលរួច៖ ${res.data.name} (${formatMoney(res.data.amount, res.data.currency)})`);
+        } else {
+          showToast('✅ បញ្ចូលចំណងដៃបានជោគជ័យ!');
         }
 
         nameEl.value = '';
         amtEl.value = '';
         setCurrencyMode('AUTO');
         nameEl.focus();
-
-        showToast(`✅ កត់ត្រា៖ ${res.data.name} (${formatMoney(res.data.amount, res.data.currency)})`);
         await loadAllData(true);
       } catch (err) {
         showToast('❌ ' + err.message);
@@ -2089,7 +2308,106 @@ function createJsonOutput_(obj) {
       }
     }
 
-    // Edit Modal
+    /* ----- BULK IMPORT (CSV / EXCEL PASTE) ----- */
+    function openBulkImportModal() {
+      document.getElementById('bulkPasteInput').value = '';
+      STATE.parsedBulkItems = [];
+      const sum = document.getElementById('bulkPreviewSummary');
+      if (sum) sum.classList.add('hidden');
+      document.getElementById('bulkImportModal').classList.replace('hidden', 'flex');
+    }
+
+    function closeBulkImportModal() {
+      document.getElementById('bulkImportModal').classList.replace('flex', 'hidden');
+    }
+
+    function insertBulkSample() {
+      document.getElementById('bulkPasteInput').value =
+        'លោក សុខ ចាន់, 50\nលោកស្រី លី ដាណា, 200000\nកញ្ញា កែវ ស្រីនាង, $100\nលោក ជ័យ រតនា, 100000៛';
+      parseBulkPreview();
+    }
+
+    function handleCsvFileUpload(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = e => {
+        document.getElementById('bulkPasteInput').value = String(e.target.result || '');
+        parseBulkPreview();
+      };
+      reader.readAsText(file, 'UTF-8');
+      event.target.value = '';
+    }
+
+    function parseBulkPreview() {
+      const raw = document.getElementById('bulkPasteInput').value || '';
+      const lines = raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const items = [];
+      let sumUSD = 0;
+      let sumKHR = 0;
+
+      lines.forEach(line => {
+        const parts = line.split(/[\t,|;]+/).map(p => p.trim()).filter(Boolean);
+        if (parts.length < 2) return;
+        const name = parts[0];
+        const amtRaw = parts[parts.length - 1];
+        const parsed = parseAmountAndCurrency(amtRaw, '');
+        if (!name || parsed.amount <= 0) return;
+        items.push({ name, amount: parsed.amount, currency: parsed.currency });
+        if (parsed.currency === 'KHR') sumKHR += parsed.amount;
+        else sumUSD += parsed.amount;
+      });
+
+      STATE.parsedBulkItems = items;
+      const box = document.getElementById('bulkPreviewSummary');
+      if (!items.length) {
+        box.classList.add('hidden');
+        return;
+      }
+      box.textContent = `✅ រកឃើញ ${items.length} ភ្ញៀវត្រឹមត្រូវ • សរុប USD: $${sumUSD.toLocaleString()} • សរុប KHR: ${Math.round(sumKHR).toLocaleString()} ៛`;
+      box.classList.remove('hidden');
+    }
+
+    async function submitBulkImport() {
+      parseBulkPreview();
+      if (!STATE.parsedBulkItems.length) {
+        showToast('⚠️ មិនមានទិន្នន័យត្រឹមត្រូវសម្រាប់បញ្ចូលទេ');
+        return;
+      }
+      const btn = document.getElementById('btnBulkSubmit');
+      btn.disabled = true;
+      btn.textContent = '⏳ កំពុងបញ្ចូល...';
+      try {
+        let res = await callBackend({
+          action: 'bulk_create',
+          items: STATE.parsedBulkItems,
+          source: 'Import'
+        });
+
+        // Fallback if backend Code.gs is an older version without bulk_create
+        if (!res.ok && String(res.error || '').includes('Unknown action')) {
+          let count = 0;
+          for (const item of STATE.parsedBulkItems) {
+            const r = await callBackend({ action: 'create', name: item.name, amount: item.amount, currency: item.currency, source: 'Import' });
+            if (r.ok) count++;
+          }
+          res = { ok: true, added: count };
+        }
+
+        if (!res.ok) throw new Error(res.error);
+        playTickSound();
+        closeBulkImportModal();
+        showToast(`📥 បញ្ចូលបានជោគជ័យ ${res.added} ភ្ញៀវ!`);
+        await loadAllData(true);
+      } catch (err) {
+        showToast('❌ ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '📥 បញ្ចូលទាំងអស់';
+      }
+    }
+
+    /* ----- EDIT & DELETE MODALS ----- */
     function openEditModal(id, name, amount, currency) {
       document.getElementById('editId').value = id;
       document.getElementById('editName').value = name;
@@ -2110,14 +2428,13 @@ function createJsonOutput_(obj) {
         const res = await callBackend({ action: 'update', id, name, amount });
         if (!res.ok) throw new Error(res.error);
         closeEditModal();
-        showToast('✏️ កែប្រែទិន្នន័យបានជោគជ័យ');
+        showToast('✏️ កែប្រែបានជោគជ័យ');
         await loadAllData(true);
-      } catch (err) {
-        showToast('❌ ' + err.message);
+      } catch (e) {
+        showToast('❌ ' + e.message);
       }
     }
 
-    // Custom Delete Modal (No browser confirm())
     function openDeleteModal(id, name) {
       document.getElementById('deleteTargetId').value = id;
       document.getElementById('deleteTargetName').textContent = name;
@@ -2130,35 +2447,35 @@ function createJsonOutput_(obj) {
 
     async function confirmDeleteAction() {
       const id = document.getElementById('deleteTargetId').value;
+      closeDeleteModal();
       try {
         const res = await callBackend({ action: 'delete', id });
         if (!res.ok) throw new Error(res.error);
-        closeDeleteModal();
-        if (STATE.lastManualEntry && STATE.lastManualEntry.id === id) {
-          STATE.lastManualEntry = null;
-          renderLastSavedBar();
-        }
-        showToast('🗑️ លុបកំណត់ត្រាបានជោគជ័យ');
+        showToast('🗑️ លុបបានជោគជ័យ');
         await loadAllData(true);
-      } catch (err) {
-        showToast('❌ ' + err.message);
+      } catch (e) {
+        showToast('❌ ' + e.message);
       }
     }
 
     /**
      * ============================================================
-     * 8. ABA AUTO SYNC (1s LIVE POLLING), DIAGNOSE, WEBHOOK & BACKUP
+     * 7. ABA AUTO-SYNC (1s LIVE LOOP), DIAGNOSE, WEBHOOK & BACKUP
      * ============================================================
      */
     function toggleAbaPolling() {
       initAudioContext();
-      const enabled = document.getElementById('abaAutoToggle').checked;
+      const enabled = Boolean(document.getElementById('abaAutoToggle')?.checked);
       const badge = document.getElementById('syncBadge');
-      if (STATE.abaTimer) clearInterval(STATE.abaTimer);
+      if (STATE.abaTimer) {
+        clearInterval(STATE.abaTimer);
+        STATE.abaTimer = null;
+      }
 
       if (enabled) {
         const ms = getConfig().interval;
         if (badge) badge.textContent = `កំពុងតាមដាន (${ms / 1000}s)`;
+        simulateOrSyncABA(true, false);
         STATE.abaTimer = setInterval(() => simulateOrSyncABA(true, false), ms);
         showToast(`🏦 បើក ABA Auto-Sync រៀងរាល់ ${ms / 1000}s`);
       } else {
@@ -2166,25 +2483,25 @@ function createJsonOutput_(obj) {
       }
     }
 
-    async function simulateOrSyncABA(silent = false, forceDemo = true) {
+    async function simulateOrSyncABA(silent = false, forceDemoAdd = false) {
       if (STATE.isSyncingAba) return;
       STATE.isSyncingAba = true;
       try {
-        const res = await callBackend({ action: 'sync_aba', forceDemo: !isLiveMode() && forceDemo });
+        const res = await callBackend({ action: 'sync_aba', forceDemoAdd });
         if (res.ok && res.added > 0) {
           playAbaChime();
           const first = (res.records && res.records[0]) ? res.records[0] : null;
           if (first) {
             STATE.knownIds.add(first.id);
-            STATE.latestHighlightId = first.id;
+            STATE.highlightId = first.id;
             showAbaBanner(first.name, '+' + formatMoney(first.amount, first.currency));
           }
           await loadAllData(true);
         } else if (!silent) {
           showToast(res.ok ? '✅ ពិនិត្យ ABA រួចរាល់ (គ្មានប្រតិបត្តិការថ្មី)' : '❌ ' + res.error);
         }
-      } catch (err) {
-        if (!silent) showToast('❌ ' + err.message);
+      } catch (e) {
+        if (!silent) showToast('❌ ' + e.message);
       } finally {
         STATE.isSyncingAba = false;
       }
@@ -2195,7 +2512,8 @@ function createJsonOutput_(obj) {
       btn.textContent = '⏳ កំពុងតេស្តការតភ្ជាប់...';
       btn.disabled = true;
       try {
-        const res = await callBackend({ action: 'diagnose' });
+        const cfg = getConfig();
+        const res = await callBackend({ action: 'diagnose', tgToken: cfg.tgToken, tgGroup: cfg.tgGroup });
         if (!res.ok) throw new Error(res.error);
         document.getElementById('diagLatency').textContent = (res.totalLatency || 0) + 'ms';
         document.getElementById('diagResults').innerHTML = (res.checks || []).map(c => {
@@ -2204,16 +2522,15 @@ function createJsonOutput_(obj) {
             <div class="bg-white/10 rounded-xl px-3 py-2">
               <div class="flex justify-between font-semibold">
                 <span>${escapeHtml(c.service)}</span>
-                <span class="font-num ${color}">${escapeHtml(c.status)} (${Number(c.latency || 0)}ms)</span>
+                <span class="${color}">${escapeHtml(c.status)} (${c.latency || 0}ms)</span>
               </div>
               <div class="text-[11px] text-indigo-100/80 mt-0.5 truncate" title="${escapeHtml(c.detail)}">${escapeHtml(c.detail)}</div>
-            </div>
-          `;
+            </div>`;
         }).join('');
-        showToast('🩺 Diagnose ប្រព័ន្ធរួចរាល់!');
+        showToast('🩺 Diagnose រួចរាល់!');
         await loadAllData(true);
-      } catch (err) {
-        showToast('❌ Diagnose បរាជ័យ៖ ' + err.message);
+      } catch (e) {
+        showToast('❌ Diagnose បរាជ័យ៖ ' + e.message);
       } finally {
         btn.textContent = '🩺 រត់ Diagnose ឥឡូវនេះ';
         btn.disabled = false;
@@ -2225,22 +2542,23 @@ function createJsonOutput_(obj) {
       try {
         const res = await callBackend({ mode: 'webhook', secret: cfg.secret, test: true });
         if (!res.ok) throw new Error(res.error);
-        showToast('🔗 ' + res.message);
+        showToast('🔗 ' + (res.message || 'Webhook OK!'));
         await loadAllData(true);
-      } catch (err) {
-        showToast('❌ Webhook Error: ' + err.message);
+      } catch (e) {
+        showToast('❌ Webhook Error: ' + e.message);
       }
     }
 
     async function triggerBackupNow() {
       showToast('📦 កំពុងបង្កើត Excel និងផ្ញើទៅ Telegram...');
       try {
-        const res = await callBackend({ action: 'backup_now' });
+        const cfg = getConfig();
+        const res = await callBackend({ action: 'backup_now', tgToken: cfg.tgToken, tgGroup: cfg.tgGroup });
         if (!res.ok) throw new Error(res.error);
-        showToast(`✅ ផ្ញើ ${res.fileName} ទៅ Telegram ($${Number(res.totalUSD || 0).toLocaleString()} | ${Math.round(res.totalKHR || 0).toLocaleString()} ៛)`);
+        showToast(`✅ ផ្ញើ ${res.fileName || 'Excel'} ទៅ Telegram រួចរាល់!`);
         await loadAllData(true);
-      } catch (err) {
-        showToast('❌ ' + err.message);
+      } catch (e) {
+        showToast('❌ ' + e.message);
       }
     }
 
@@ -2249,30 +2567,27 @@ function createJsonOutput_(obj) {
         await callBackend({ action: 'clear_logs' });
         await loadAllData(true);
         showToast('🧹 សម្អាត Log រួចរាល់');
-      } catch (err) {
-        showToast('❌ ' + err.message);
+      } catch (e) {
+        showToast('❌ ' + e.message);
       }
     }
 
     /**
      * ============================================================
-     * 9. UI RENDERING (STATS, TABLE, LOGS)
+     * 8. RENDERING (STATS, TABLE, LOGS)
      * ============================================================
      */
     function renderStats() {
-      const s = STATE.stats;
+      const s = STATE.stats || {};
       const total = s.totalGuests || 0;
-      const m = (s.sources && s.sources['Manual']) || 0;
+      const m = ((s.sources && s.sources['Manual']) || 0) + ((s.sources && s.sources['Import']) || 0);
       const a = (s.sources && s.sources['ABA-Gmail']) || 0;
       const w = (s.sources && s.sources['Webhook']) || 0;
 
       document.getElementById('statGuests').textContent = total.toLocaleString();
       document.getElementById('statUSD').textContent = '$' + Number(s.totalUSD || 0).toLocaleString();
       document.getElementById('statKHR').textContent = Math.round(s.totalKHR || 0).toLocaleString() + ' ៛';
-      document.getElementById('statEstUSD').textContent = '≈ $' + Number(s.estimatedTotalUSD || 0).toLocaleString(undefined, {
-        minimumFractionDigits: 2,
-        maximumFractionDigits: 2
-      });
+      document.getElementById('statEstUSD').textContent = '≈ $' + Number(s.estimatedTotalUSD || 0).toLocaleString();
       document.getElementById('rateBadge').textContent = `1$ = ${Number(s.exchangeRate || EXCHANGE_RATE_KHR).toLocaleString()}៛`;
 
       document.getElementById('kpiManual').textContent = m;
@@ -2284,118 +2599,93 @@ function createJsonOutput_(obj) {
       document.getElementById('cntWebhook').textContent = w;
 
       const safeTotal = Math.max(1, total);
-      document.getElementById('barManual').style.width = ((m / safeTotal) * 100) + '%';
-      document.getElementById('barAba').style.width = ((a / safeTotal) * 100) + '%';
-      document.getElementById('barWebhook').style.width = ((w / safeTotal) * 100) + '%';
+      document.getElementById('barManual').style.width = (m / safeTotal * 100) + '%';
+      document.getElementById('barAba').style.width = (a / safeTotal * 100) + '%';
+      document.getElementById('barWebhook').style.width = (w / safeTotal * 100) + '%';
 
-      const autoPct = total === 0 ? 0 : Math.round(((a + w) / total) * 100);
+      const autoPct = Math.round(((a + w) / safeTotal) * 100);
       document.getElementById('autoPercent').textContent = autoPct + '%';
       const circumference = 301.59;
-      document.getElementById('autoRing').style.strokeDashoffset = circumference - (circumference * autoPct) / 100;
+      document.getElementById('autoRing').style.strokeDashoffset = circumference - (circumference * autoPct / 100);
     }
 
     function renderTable() {
-      const q = document.getElementById('searchInput').value.toLowerCase().trim();
-      const src = document.getElementById('filterSource').value;
-      const cur = document.getElementById('filterCurrency').value;
+      const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const src = document.getElementById('filterSource')?.value || 'ALL';
+      const cur = document.getElementById('filterCurrency')?.value || 'ALL';
       const body = document.getElementById('giftTableBody');
+      if (!body) return;
 
       const filtered = STATE.gifts.filter(g => {
-        const matchQ = !q || g.name.toLowerCase().includes(q) || String(g.amount).includes(q);
+        const matchQ = g.name.toLowerCase().includes(q) || String(g.amount).includes(q);
         const matchSrc = src === 'ALL' || g.source === src;
         const matchCur = cur === 'ALL' || g.currency === cur;
         return matchQ && matchSrc && matchCur;
       });
 
       if (!filtered.length) {
-        body.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-gray-400 text-xs">មិនមានទិន្នន័យត្រូវតាមការស្វែងរកទេ</td></tr>`;
+        body.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-gray-400 text-xs">មិនមានទិន្នន័យត្រូវនឹងការស្វែងរកទេ</td></tr>`;
         return;
       }
 
       body.innerHTML = filtered.map(g => {
         const badgeStyle = g.source === 'ABA-Gmail'
-          ? 'bg-blue-50 text-blue-700 border border-blue-100'
+          ? 'bg-blue-50 text-blue-700'
           : (g.source === 'Webhook'
-            ? 'bg-emerald-50 text-emerald-700 border border-emerald-100'
-            : 'bg-orange-50 text-orange-700 border border-orange-100');
-
-        const moneyStyle = g.currency === 'KHR'
-          ? 'text-blue-800 bg-blue-50 border border-blue-100'
-          : 'text-emerald-800 bg-emerald-50 border border-emerald-100';
-
-        const flashClass = (STATE.latestHighlightId && STATE.latestHighlightId === g.id) ? 'row-highlight' : '';
+            ? 'bg-emerald-50 text-emerald-700'
+            : (g.source === 'Import' ? 'bg-indigo-50 text-indigo-700' : 'bg-orange-50 text-orange-700'));
+        const moneyClass = g.currency === 'KHR' ? 'text-blue-700 bg-blue-50' : 'text-emerald-700 bg-emerald-50';
+        const rowAnim = STATE.highlightId && STATE.highlightId === g.id ? 'row-highlight' : '';
 
         return `
-          <tr class="hover:bg-gray-50/80 transition ${flashClass}">
-            <td class="py-3.5 px-4 font-semibold text-gray-900">
-              <div class="truncate max-w-[165px] sm:max-w-none">${escapeHtml(g.name)}</div>
-              <div class="text-[10px] text-gray-400 sm:hidden mt-0.5 font-num">${escapeHtml(g.timestamp)}</div>
-            </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="font-num px-2.5 py-1 rounded-xl font-bold text-xs sm:text-sm ${moneyStyle}">
+          <tr class="hover:bg-gray-50/80 transition ${rowAnim}">
+            <td class="py-3.5 px-4 font-bold text-gray-900">${escapeHtml(g.name)}</td>
+            <td class="py-3.5 px-4">
+              <span class="font-num px-3 py-1 rounded-xl font-extrabold text-xs sm:text-sm ${moneyClass}">
                 ${formatMoney(g.amount, g.currency)}
               </span>
             </td>
-            <td class="py-3.5 px-4 whitespace-nowrap">
-              <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${badgeStyle}">
-                ${escapeHtml(g.source)}
-              </span>
+            <td class="py-3.5 px-4">
+              <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeStyle}">${escapeHtml(g.source)}</span>
             </td>
-            <td class="py-3.5 px-4 text-xs text-gray-400 font-num hidden sm:table-cell whitespace-nowrap">
-              ${escapeHtml(g.timestamp)}
-            </td>
-            <td class="py-3.5 px-4 text-right whitespace-nowrap space-x-1">
+            <td class="py-3.5 px-4 text-xs text-gray-400 font-num hidden sm:table-cell">${escapeHtml(g.timestamp)}</td>
+            <td class="py-3.5 px-4 text-right space-x-1 whitespace-nowrap">
               <button type="button" onclick="openEditModal('${escapeJs(g.id)}', '${escapeJs(g.name)}', ${Number(g.amount)}, '${escapeJs(g.currency)}')"
-                class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-gray-800 text-xs font-semibold transition active:scale-95">
-                កែ
-              </button>
+                class="px-3 py-1.5 rounded-xl bg-gray-100 hover:bg-gray-200 text-xs font-semibold transition">កែ</button>
               <button type="button" onclick="openDeleteModal('${escapeJs(g.id)}', '${escapeJs(g.name)}')"
-                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition active:scale-95">
-                លុប
-              </button>
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-semibold transition">លុប</button>
             </td>
-          </tr>
-        `;
+          </tr>`;
       }).join('');
-
-      STATE.latestHighlightId = null;
     }
 
     function renderLogs() {
       const box = document.getElementById('logContainer');
+      if (!box) return;
       if (!STATE.logs.length) {
         box.innerHTML = `<p class="text-xs text-gray-400 text-center py-10">មិនទាន់មាន Log ទេ</p>`;
         return;
       }
-
       box.innerHTML = STATE.logs.map(l => {
-        const dot = l.level === 'ERROR'
-          ? 'bg-rose-500'
-          : (l.level === 'WARN' ? 'bg-amber-400' : 'bg-emerald-500');
-        const timePart = String(l.timestamp || '').split(' ')[1] || l.timestamp || '';
+        const dot = l.level === 'ERROR' ? 'bg-rose-500' : (l.level === 'WARN' ? 'bg-amber-400' : 'bg-emerald-500');
+        const timeOnly = String(l.timestamp || '').split(' ')[1] || l.timestamp || '';
         return `
-          <div class="flex items-start justify-between gap-2.5 p-3 rounded-2xl bg-[#F8F9FA] border border-gray-100/80 text-xs">
+          <div class="flex items-start justify-between gap-2 p-2.5 rounded-2xl bg-[#F8F9FA] text-xs">
             <div class="flex items-start gap-2.5 min-w-0">
-              <span class="w-2.5 h-2.5 rounded-full mt-1 shrink-0 ${dot}"></span>
+              <span class="w-2 h-2 rounded-full mt-1.5 shrink-0 ${dot}"></span>
               <div class="min-w-0">
-                <div class="font-bold text-gray-800 flex items-center gap-1.5 flex-wrap">
-                  <span>${escapeHtml(l.action)}</span>
-                  <span class="font-num font-medium text-[10px] px-1.5 py-0.5 rounded-md bg-white text-gray-500 border border-gray-200/70">
-                    ${Number(l.latency || 0)}ms
-                  </span>
-                </div>
-                <div class="text-gray-500 truncate mt-0.5" title="${escapeHtml(l.message)}">${escapeHtml(l.message)}</div>
+                <div class="font-bold text-gray-800">${escapeHtml(l.action)} <span class="font-num font-normal text-gray-400">(${l.latency || 0}ms)</span></div>
+                <div class="text-gray-500 truncate">${escapeHtml(l.message)}</div>
               </div>
             </div>
-            <span class="font-num text-[10px] text-gray-400 shrink-0 mt-0.5">${escapeHtml(timePart)}</span>
-          </div>
-        `;
+            <span class="font-num text-[10px] text-gray-400 shrink-0">${escapeHtml(timeOnly)}</span>
+          </div>`;
       }).join('');
     }
 
     /**
      * ============================================================
-     * 10. CONFIG MODAL, EMBEDDED CODE.GS & GENERAL UTILITIES
+     * 9. CONFIG MODAL, CODE.GS GENERATOR & CLIPBOARD HELPERS
      * ============================================================
      */
     function openConfigModal(initialTab = 'settings') {
@@ -2403,8 +2693,9 @@ function createJsonOutput_(obj) {
       document.getElementById('cfgApiUrl').value = cfg.apiUrl;
       document.getElementById('cfgSecret').value = cfg.secret;
       document.getElementById('cfgInterval').value = String(cfg.interval);
-      document.getElementById('cfgTgToken').value = safeGetStorage('wg_tg_token', '');
-      document.getElementById('cfgTgGroup').value = safeGetStorage('wg_tg_group', '');
+      document.getElementById('cfgSheetId').value = cfg.sheetId;
+      document.getElementById('cfgTgToken').value = cfg.tgToken;
+      document.getElementById('cfgTgGroup').value = cfg.tgGroup;
       refreshWebhookPreview();
       refreshCodeGsPreview();
       switchConfigTab(initialTab);
@@ -2416,26 +2707,43 @@ function createJsonOutput_(obj) {
     }
 
     function switchConfigTab(tab) {
-      const isCode = tab === 'codegs';
-      document.getElementById('panelSettings').classList.toggle('hidden', isCode);
-      document.getElementById('panelCodeGs').classList.toggle('hidden', !isCode);
-
+      const btnSet = document.getElementById('tabBtnSettings');
+      const btnCode = document.getElementById('tabBtnCodeGs');
+      const panSet = document.getElementById('panelSettings');
+      const panCode = document.getElementById('panelCodeGs');
       const activeCls = 'py-2.5 px-3 rounded-xl bg-[#111318] text-[#DCF763] text-xs sm:text-sm font-bold shadow-sm transition';
       const inactiveCls = 'py-2.5 px-3 rounded-xl text-gray-600 hover:text-[#111318] text-xs sm:text-sm font-bold transition';
-      document.getElementById('tabBtnSettings').className = isCode ? inactiveCls : activeCls;
-      document.getElementById('tabBtnCodeGs').className = isCode ? activeCls : inactiveCls;
 
-      if (isCode) refreshCodeGsPreview();
+      if (tab === 'codegs') {
+        btnSet.className = inactiveCls;
+        btnCode.className = activeCls;
+        panSet.classList.add('hidden');
+        panCode.classList.remove('hidden');
+        refreshCodeGsPreview();
+      } else {
+        btnSet.className = activeCls;
+        btnCode.className = inactiveCls;
+        panCode.classList.add('hidden');
+        panSet.classList.remove('hidden');
+        refreshWebhookPreview();
+      }
+    }
+
+    function useDemoModeQuick() {
+      document.getElementById('cfgApiUrl').value = '';
+      refreshWebhookPreview();
+      showToast('🧪 លុប URL រួចហើយ — ចុច «រក្សាទុកការកំណត់» ដើម្បីប្រើ Demo Mode');
     }
 
     function refreshWebhookPreview() {
-      const url = document.getElementById('cfgApiUrl').value.trim() || 'YOUR_WEB_APP_URL';
-      const secret = document.getElementById('cfgSecret').value.trim() || 'WEDDING_SECRET_2026';
+      const url = document.getElementById('cfgApiUrl').value.trim() || DEFAULT_CONFIG.apiUrl;
+      const secret = document.getElementById('cfgSecret').value.trim() || DEFAULT_CONFIG.secret;
       const sample =
 `curl -L -X POST "${url}" \\
   -H "Content-Type: application/json" \\
   -d '{"mode":"webhook","secret":"${secret}","name":"សុខ ដារ៉ា","amount":"$50","refId":"TXN-1001"}'`;
-      document.getElementById('webhookSampleBox').textContent = sample;
+      const box = document.getElementById('webhookSampleBox');
+      if (box) box.textContent = sample;
     }
 
     function refreshCodeGsPreview() {
@@ -2443,11 +2751,13 @@ function createJsonOutput_(obj) {
       const outEl = document.getElementById('codeGsOutput');
       if (!tplEl || !outEl) return;
 
-      const secret = (document.getElementById('cfgSecret').value.trim() || 'WEDDING_SECRET_2026').replace(/'/g, "\\'");
-      const tgToken = (document.getElementById('cfgTgToken').value.trim() || 'YOUR_TELEGRAM_BOT_TOKEN').replace(/'/g, "\\'");
-      const tgGroup = (document.getElementById('cfgTgGroup').value.trim() || '-100XXXXXXXXXX').replace(/'/g, "\\'");
+      const sheetId = (document.getElementById('cfgSheetId')?.value.trim() || '').replace(/'/g, "\\'");
+      const secret = (document.getElementById('cfgSecret').value.trim() || DEFAULT_CONFIG.secret).replace(/'/g, "\\'");
+      const tgToken = (document.getElementById('cfgTgToken').value.trim() || DEFAULT_CONFIG.tgToken).replace(/'/g, "\\'");
+      const tgGroup = (document.getElementById('cfgTgGroup').value.trim() || DEFAULT_CONFIG.tgGroup).replace(/'/g, "\\'");
 
       const rendered = tplEl.textContent
+        .replace('{{SPREADSHEET_ID}}', sheetId)
         .replace('{{WEBHOOK_SECRET}}', secret)
         .replace('{{TELEGRAM_BOT_TOKEN}}', tgToken)
         .replace('{{TELEGRAM_GROUP_ID}}', tgGroup);
@@ -2455,77 +2765,156 @@ function createJsonOutput_(obj) {
       outEl.value = rendered;
     }
 
-    function copyTextFallback(text, successMsg) {
+    function copyTextSafely(text, successMsg) {
       const ta = document.createElement('textarea');
       ta.value = text;
-      ta.setAttribute('readonly', '');
       ta.style.position = 'fixed';
-      ta.style.top = '-9999px';
       ta.style.left = '-9999px';
       document.body.appendChild(ta);
       ta.focus();
       ta.select();
       try {
-        const ok = document.execCommand('copy');
-        showToast(ok ? successMsg : '⚠️ មិនអាចចម្លងស្វ័យប្រវត្តិបាន សូមចុច Ctrl+C ដោយផ្ទាល់');
-      } catch (err) {
-        showToast('⚠️ មិនអាចចម្លងស្វ័យប្រវត្តិបាន សូមចុច Ctrl+C ដោយផ្ទាល់');
+        document.execCommand('copy');
+        showToast(successMsg);
+      } catch (e) {
+        showToast('❌ មិនអាចចម្លងបានទេ សូម Select ហើយចម្លងដោយដៃ');
+      } finally {
+        document.body.removeChild(ta);
       }
-      document.body.removeChild(ta);
+    }
+
+    function copyWebhookSample() {
+      const text = document.getElementById('webhookSampleBox')?.textContent || '';
+      copyTextSafely(text, '📋 ចម្លងគំរូ Webhook cURL រួចរាល់!');
     }
 
     function copyCodeGs() {
       refreshCodeGsPreview();
-      const code = document.getElementById('codeGsOutput').value;
-      copyTextFallback(code, '📋 បានចម្លងកូដ Code.gs ចុងក្រោយរួចរាល់!');
+      const code = document.getElementById('codeGsOutput')?.value || '';
+      copyTextSafely(code, '📋 ចម្លងកូដ Code.gs v2.2 រួចរាល់!');
     }
 
-    function copyWebhookSample() {
-      refreshWebhookPreview();
-      const sample = document.getElementById('webhookSampleBox').textContent;
-      copyTextFallback(sample, '🔗 បានចម្លង Webhook cURL រួចរាល់!');
+    async function testTelegramDirect() {
+      const token = (document.getElementById('cfgTgToken')?.value || '').trim() || DEFAULT_CONFIG.tgToken;
+      const groupId = (document.getElementById('cfgTgGroup')?.value || '').trim() || DEFAULT_CONFIG.tgGroup;
+      const btn = document.getElementById('btnTestTgDirect');
+      const statusEl = document.getElementById('tgTestStatus');
+
+      if (!token) {
+        showToast('⚠️ សូមបញ្ចូល Telegram Bot Token');
+        return;
+      }
+
+      if (btn) btn.disabled = true;
+      if (statusEl) {
+        statusEl.textContent = '⏳ កំពុងតេស្តការតភ្ជាប់ Telegram...';
+        statusEl.className = 'text-[11px] font-semibold text-amber-700';
+      }
+
+      try {
+        // 1. Verify Bot Token via getMe
+        const meRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/getMe`);
+        const meJson = await meRes.json();
+        if (!meJson.ok) throw new Error(meJson.description || 'Bot Token មិនត្រឹមត្រូវ');
+
+        const botUsername = meJson.result.username;
+
+        // 2. Send quick test ping to Telegram Group
+        const msgText = `✅ តេស្តការតភ្ជាប់ Telegram Bot (@${botUsername}) ពីប្រព័ន្ធ ចំណងដៃ Pro បានជោគជ័យ!\n🕒 ${nowFormatted()}`;
+        const sendRes = await fetch(`https://api.telegram.org/bot${encodeURIComponent(token)}/sendMessage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ chat_id: groupId, text: msgText })
+        });
+        const sendJson = await sendRes.json();
+        if (!sendJson.ok) throw new Error(`Bot @${botUsername} OK តែផ្ញើទៅ Group បរាជ័យ៖ ${sendJson.description}`);
+
+        if (statusEl) {
+          statusEl.textContent = `✅ @${botUsername} → Group ${groupId} ជោគជ័យ!`;
+          statusEl.className = 'text-[11px] font-bold text-emerald-700';
+        }
+        showToast(`✈️ ផ្ញើសារតេស្តទៅ Group តាម @${botUsername} បានជោគជ័យ!`);
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = `❌ ${err.message}`;
+          statusEl.className = 'text-[11px] font-bold text-rose-600';
+        }
+        showToast('❌ Telegram Test: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     function downloadCodeGs() {
       refreshCodeGsPreview();
-      const code = document.getElementById('codeGsOutput').value;
-      const blob = new Blob([code], { type: 'text/javascript;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'Code.gs';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('⬇️ កំពុងទាញយកឯកសារ Code.gs...');
+      const code = document.getElementById('codeGsOutput')?.value || '';
+      try {
+        const blob = new Blob([code], { type: 'text/javascript;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Code.gs';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('⬇️ ទាញយកឯកសារ Code.gs រួចរាល់!');
+      } catch (e) {
+        showToast('❌ មិនអាចទាញយកបានទេ សូមចុចប៊ូតុង ចម្លងកូដ ជំនួស');
+      }
     }
 
     function saveConfig() {
-      safeSetStorage('wg_api_url', document.getElementById('cfgApiUrl').value.trim());
-      safeSetStorage('wg_secret', document.getElementById('cfgSecret').value.trim() || 'WEDDING_SECRET_2026');
-      safeSetStorage('wg_interval', document.getElementById('cfgInterval').value);
-      safeSetStorage('wg_tg_token', document.getElementById('cfgTgToken').value.trim());
-      safeSetStorage('wg_tg_group', document.getElementById('cfgTgGroup').value.trim());
+      const apiUrl = (document.getElementById('cfgApiUrl')?.value || '').trim();
+      const secret = (document.getElementById('cfgSecret')?.value || '').trim() || DEFAULT_CONFIG.secret;
+      const interval = (document.getElementById('cfgInterval')?.value || String(DEFAULT_CONFIG.interval)).trim();
+      const sheetId = (document.getElementById('cfgSheetId')?.value || '').trim();
+      const tgToken = (document.getElementById('cfgTgToken')?.value || '').trim() || DEFAULT_CONFIG.tgToken;
+      const tgGroup = (document.getElementById('cfgTgGroup')?.value || '').trim() || DEFAULT_CONFIG.tgGroup;
+
+      safeSetStorage('wg_api_url_v2', apiUrl);
+      safeSetStorage('wg_secret', secret);
+      safeSetStorage('wg_interval', interval);
+      safeSetStorage('wg_sheet_id_v2', sheetId);
+      safeSetStorage('wg_tg_token_v2', tgToken);
+      safeSetStorage('wg_tg_group_v2', tgGroup);
+
       closeConfigModal();
+      updateModeUI();
+
+      // Restart ABA polling interval if currently active
+      if (document.getElementById('abaAutoToggle')?.checked) {
+        toggleAbaPolling();
+      }
+
       STATE.initialLoaded = false;
       STATE.knownIds.clear();
-      showToast(isLiveMode() ? '🌐 ភ្ជាប់ទៅកាន់ Live Sheets API' : '🧪 ប្តូរមកប្រើ Demo Mode');
+      showToast(apiUrl ? '⚙️ រក្សាទុកការកំណត់ Live API រួចរាល់!' : '🧪 ប្តូរទៅ Demo Mode រួចរាល់!');
       loadAllData(false);
     }
 
     function resetDemoData() {
       const seed = getSeedDemoDB();
       saveDemoDB(seed);
-      STATE.initialLoaded = false;
-      STATE.knownIds.clear();
       STATE.lastManualEntry = null;
+      STATE.highlightId = null;
       renderLastSavedBar();
       closeConfigModal();
-      showToast('↺ ស្តារទិន្នន័យ Demo ឡើងវិញរួចរាល់');
-      loadAllData(true);
+      if (!isLiveMode()) {
+        STATE.initialLoaded = false;
+        STATE.knownIds.clear();
+        loadAllData(false);
+        showToast('↺ ស្តារទិន្នន័យ Demo ឡើងវិញរួចរាល់!');
+      } else {
+        showToast('↺ ស្តារទិន្នន័យ Demo រួចរាល់ (បច្ចុប្បន្នអ្នកកំពុងប្រើ Live API)');
+      }
     }
 
+    /**
+     * ============================================================
+     * 10. UI UTILITIES & LIVE CLOCK
+     * ============================================================
+     */
     function focusQuickAdd() {
       scrollToSection('sec-input');
       setTimeout(() => document.getElementById('inputName')?.focus(), 250);
@@ -2538,10 +2927,10 @@ function createJsonOutput_(obj) {
     function showToast(msg) {
       const t = document.getElementById('toast');
       if (!t) return;
-      t.textContent = msg;
+      t.textContent = String(msg || '');
       t.classList.remove('hidden');
       clearTimeout(t._timer);
-      t._timer = setTimeout(() => t.classList.add('hidden'), 3600);
+      t._timer = setTimeout(() => t.classList.add('hidden'), 3500);
     }
 
     function escapeHtml(s) {
@@ -2558,10 +2947,11 @@ function createJsonOutput_(obj) {
       return String(s || '')
         .replace(/\\/g, '\\\\')
         .replace(/'/g, "\\'")
-        .replace(/"/g, '&quot;');
+        .replace(/"/g, '\\"')
+        .replace(/\r/g, '\\r')
+        .replace(/\n/g, '\\n');
     }
 
-    // Safe Live Clock Ticker with null-check
     function updateClock() {
       const clockEl = document.getElementById('liveClock');
       if (clockEl) {
@@ -2569,7 +2959,6 @@ function createJsonOutput_(obj) {
       }
     }
 
-    // Initialize Application Safely on DOM Ready
     window.addEventListener('DOMContentLoaded', () => {
       updateClock();
       setInterval(updateClock, 1000);
@@ -2580,6 +2969,7 @@ function createJsonOutput_(obj) {
       const toggleEl = document.getElementById('oneTapSaveToggle');
       if (toggleEl) toggleEl.checked = savedOneTap;
 
+      updateModeUI();
       loadAllData(true);
 
       // Periodic silent refresh in Live Mode for multi-device sync & sound alerts
